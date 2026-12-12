@@ -1,0 +1,127 @@
+/* Page chrome + chat widget styling.
+
+   Hand-written, no preprocessor. Keeps the page small: the body content
+   stacks normally, the widget is pinned to the bottom-right, and the
+   transcript scrolls inside its bounded box. The widget still works
+   without this file — it just isn't pinned bottom-right.
+*/
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+  margin: 0 auto;
+  max-width: 50rem;
+  padding: 1rem;
+}
+
+header h1 {
+  margin: 0 0 0.25rem 0;
+}
+
+header p {
+  margin: 0 0 1.5rem 0;
+  color: #555;
+}
+
+section {
+  margin: 2rem 0;
+}
+
+section h2 {
+  margin: 0 0 0.5rem 0;
+  border-bottom: 1px solid #ccc;
+  padding-bottom: 0.25rem;
+}
+
+section h3 {
+  margin: 1rem 0 0.25rem 0;
+}
+
+dl {
+  margin: 0.5rem 0 1rem 0;
+}
+
+dt {
+  font-weight: bold;
+  margin-top: 0.5rem;
+}
+
+dd {
+  margin: 0 0 0.5rem 0;
+}
+
+ul {
+  padding-left: 1.25rem;
+}
+
+/* Chat widget — bottom-right, bounded transcript. */
+#chat {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  width: 22rem;
+  max-width: calc(100vw - 2rem);
+  max-height: 70vh;
+  background: #fff;
+  border: 1px solid #ccc;
+  border-radius: 0.5rem;
+  padding: 0.75rem;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  z-index: 1000;
+  font-size: 0.95rem;
+}
+
+#chat-form {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+#chat-form label {
+  font-weight: bold;
+  margin-right: 0.25rem;
+}
+
+#chat-input {
+  flex: 1;
+  min-width: 0;
+}
+
+#chat-transcript {
+  max-height: 12rem;
+  overflow-y: auto;
+  border-top: 1px solid #eee;
+  border-bottom: 1px solid #eee;
+  padding: 0.5rem 0;
+}
+
+.chat-user,
+.chat-assistant,
+.chat-loading {
+  margin: 0.25rem 0;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.25rem;
+  word-wrap: break-word;
+}
+
+.chat-user {
+  background: #eef;
+  align-self: flex-end;
+}
+
+.chat-assistant {
+  background: #efe;
+}
+
+.chat-loading {
+  color: #888;
+  font-style: italic;
+}
+
+#chat-error {
+  color: #b00020;
+}

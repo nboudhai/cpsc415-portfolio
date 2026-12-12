@@ -37,6 +37,7 @@ from __future__ import annotations
 import argparse
 import html as html_lib
 import json
+import shutil
 import sys
 from pathlib import Path
 
@@ -82,8 +83,14 @@ def _esc(value: str) -> str:
     return html_lib.escape(value, quote=True)
 
 
-def _render_html(profile: Profile) -> str:
-    """Render the single-page HTML. Six <section> blocks in the locked order."""
+def _render_html(profile: Profile, include_widget: bool = False) -> str:
+    """Render the single-page HTML. Six <section> blocks in the locked order.
+
+    When ``include_widget`` is true, the chat widget scaffolding is added:
+    a stylesheet link in the head, and a ``<div id="chat">`` (with a
+    ``<label>``, an input, a transcript, and an error region) plus the
+    ``<script>`` tag for ``assets/chat.js`` at the end of the body.
+    """
     info = profile.profile
     name = _esc(info.name)
     tagline = _esc(info.tagline)
@@ -220,6 +227,25 @@ def _render_html(profile: Profile) -> str:
     )
 
     body = "\n".join(sections)
+
+    extra_head = ""
+    extra_body = ""
+    if include_widget:
+        extra_head = '  <link rel="stylesheet" href="assets/site.css">\n'
+        extra_body = (
+            '  <div id="chat">\n'
+            '    <form id="chat-form">\n'
+            '      <label for="chat-input">Ask me about Nadia</label>\n'
+            '      <input id="chat-input" type="text" autocomplete="off" '
+            'aria-label="Your question">\n'
+            '      <button id="chat-send" type="submit">Send</button>\n'
+            '    </form>\n'
+            '    <div id="chat-transcript" aria-live="polite" aria-atomic="false"></div>\n'
+            '    <div id="chat-error" role="alert" hidden></div>\n'
+            '  </div>\n'
+            '  <script src="assets/chat.js" defer></script>'
+        )
+
     return (
         "<!doctype html>\n"
         '<html lang="en">\n'
@@ -227,6 +253,7 @@ def _render_html(profile: Profile) -> str:
         '  <meta charset="utf-8">\n'
         '  <meta name="viewport" content="width=device-width, initial-scale=1">\n'
         f"  <title>{name}</title>\n"
+        f"{extra_head}"
         "</head>\n"
         "<body>\n"
         "  <header>\n"
@@ -234,9 +261,32 @@ def _render_html(profile: Profile) -> str:
         f"    <p>{tagline}</p>\n"
         "  </header>\n"
         f"{body}\n"
+        f"{extra_body}\n"
         "</body>\n"
         "</html>\n"
     )
+
+
+def _copy_widget_assets(assets_dir: Path, out_dir: Path) -> None:
+    """Copy ``chat.js`` and (if present) ``site.css`` from ``assets_dir`` to ``out_dir/assets/``.
+
+    A missing ``site.css`` is fine — the widget works without styles, just
+    not positioned bottom-right. A missing ``chat.js`` is a misconfiguration
+    the caller should have caught; we let it raise so the failure is loud.
+    """
+    src_chat = assets_dir / "chat.js"
+    if not src_chat.exists():
+        raise FileNotFoundError(
+            f"widget script not found: {src_chat} — assets_dir must contain chat.js"
+        )
+
+    dst = out_dir / "assets"
+    dst.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(src_chat, dst / "chat.js")
+
+    src_css = assets_dir / "site.css"
+    if src_css.exists():
+        shutil.copy2(src_css, dst / "site.css")
 
 
 def _make_generated_js(system_prompt: str, refusal: str) -> str:
@@ -261,18 +311,34 @@ def build(
     prompt_path: Path,
     out_dir: Path,
     chat_dir: Path,
+    assets_dir: Path | None = None,
 ) -> None:
-    """Validate ``profile_path``, render ``out_dir/index.html``, write ``chat_dir/generated.js``.
+    """Validate ``profile_path``, render ``out_dir/index.html``, copy widget assets, write ``chat_dir/generated.js``.
+
+    When ``assets_dir`` is provided and points at a directory containing
+    ``chat.js`` (and optionally ``site.css``), the rendered ``index.html``
+    includes the chat widget scaffolding and the assets are copied to
+    ``out_dir/assets/``. Without ``assets_dir``, the page has no widget —
+    the schema, validator, and ``chat/generated.js`` all still work, so
+    the build's no-widget mode is the unit-test mode.
 
     Raises on schema error or YAML parse error — nothing is written.
     """
     raw = yaml.safe_load(profile_path.read_text(encoding="utf-8"))
     profile = Profile.model_validate(raw)
 
+    include_widget = assets_dir is not None and assets_dir.exists()
+
     out_dir.mkdir(parents=True, exist_ok=True)
     chat_dir.mkdir(parents=True, exist_ok=True)
 
-    (out_dir / "index.html").write_text(_render_html(profile), encoding="utf-8")
+    (out_dir / "index.html").write_text(
+        _render_html(profile, include_widget=include_widget),
+        encoding="utf-8",
+    )
+
+    if include_widget:
+        _copy_widget_assets(assets_dir, out_dir)
 
     template = prompt_path.read_text(encoding="utf-8")
     profile_yaml = yaml.safe_dump(
@@ -321,6 +387,16 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
         default=str(_REPO_ROOT / "chat"),
         help="Directory chat/generated.js is written to (default: chat).",
     )
+    parser.add_argument(
+        "--assets-dir",
+        default=str(_REPO_ROOT / "assets"),
+        help=(
+            "Directory holding assets/chat.js (and optional assets/site.css). "
+            "When this directory exists, the widget scaffolding is rendered "
+            "into index.html and the assets are copied to <out>/assets/. "
+            "(default: assets)."
+        ),
+    )
     return parser.parse_args(argv)
 
 
@@ -331,6 +407,7 @@ def main(argv: list[str] | None = None) -> int:
     prompt_path = Path(args.prompt)
     out_dir = Path(args.out)
     chat_dir = Path(args.chat)
+    assets_dir = Path(args.assets_dir)
 
     if not profile_path.exists():
         print(f"profile not found: {profile_path}", file=sys.stderr)
@@ -340,7 +417,7 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     try:
-        build(profile_path, prompt_path, out_dir, chat_dir)
+        build(profile_path, prompt_path, out_dir, chat_dir, assets_dir)
     except ValidationError as e:
         print(f"profile validation FAILED: {e}", file=sys.stderr)
         return 1

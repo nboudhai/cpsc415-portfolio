@@ -12,8 +12,8 @@ Done so far: the profile schema and its validator (plan.md step 2).
 #            when collected together; found 2026-11-15)
 # validate  python scripts/validate_profile.py   (add --strict before deploy)
 # lint      ruff check .
-# build     not yet written (plan.md step 3)
-# run       not yet written
+# build     python scripts/build_site.py
+# run       npx wrangler pages dev dist
 ```
 
 ## Conventions

@@ -76,12 +76,12 @@ One entry per component. Each has the required two design decisions.
 
 ### Chatbot backend proxy (`functions/api/chat.js`)
 
-- **What it does:** Accepts a POST `{messages: [...]}` from the browser, imports `SYSTEM_PROMPT` from `chat/generated.js` to build the system message, calls OpenRouter's OpenAI-compatible `/chat/completions` endpoint, and streams the response back. After the model finishes, the function scans the reply: a single `OUT_OF_SCOPE` token is replaced whole by `REFUSAL` (the same pattern as `voice/refusal.py` — one template, one rendering, no SDK). Holds the OpenRouter API key in Cloudflare's secret store; the browser never sees it.
+- **What it does:** Accepts a POST `{messages: [...]}` from the browser, imports `SYSTEM_PROMPT` from `chat/generated.js` to build the system message, calls OpenRouter's OpenAI-compatible `/chat/completions` endpoint, and returns a single `{answer: string}` JSON response (see `Failure handling` for the 400 / 503 / 502 cases). After the model finishes, the function scans the reply: any reply containing `OUT_OF_SCOPE` anywhere — the bare token, mid-sentence, or with a prefix — is replaced whole by `REFUSAL` (the same pattern as `voice/refusal.py` — one template, one rendering, no SDK). Holds the OpenRouter API key in Cloudflare's secret store; the browser never sees it.
 - **Language:** **JavaScript** (Cloudflare Pages Functions). **Why:** Pages Functions run JavaScript. Python stays where it is the right tool: the schema module (`profile_schema.py`), the validator, the build script, the tests, and the billed eval. (Alternative considered: Python via Pyodide. Rejected because it adds a cold-start cost and a second runtime for one function that does not benefit from Pydantic — the YAML is validated at build time and inlined into the generated module the function imports.)
 - **Model:** `anthropic/claude-haiku-4.5` (via OpenRouter) is the default; `minimax/minimax-m3` is the cheap comparison. **Why:** see "Language and model decisions" below.
 - **Interfaces:**
   - `POST /api/chat` with JSON body `{messages: [{role, content}, ...]}`.
-  - Returns a Server-Sent Events stream (text/event-stream) of model tokens, terminated by `data: [DONE]`.
+  - Returns a plain JSON `{answer: string}` body (no SSE; answers are two or three sentences, so streaming adds complexity for no user-visible benefit).
   - Reads `OPENROUTER_API_KEY` from the Pages project's secret store.
 - **Dependencies:** Cloudflare Pages Functions runtime (Node-compatible), `openrouter` SDK if used (else `fetch`). The function imports `chat/generated.js` by relative path; Wrangler's import resolver bundles the module into the function at deploy time (Workers have no `fs`), so the module never appears as a separate asset in `dist/` (`dist/` is public).
 
@@ -89,7 +89,7 @@ One entry per component. Each has the required two design decisions.
 
 ### Chatbot frontend (`assets/chat.js`)
 
-- **What it does:** Renders a chat widget in the bottom-right of the page. Sends user messages to `/api/chat`, streams the response into the DOM, falls back to a typed-out version if SSE fails.
+- **What it does:** Renders a chat widget in the bottom-right of the page. Sends user messages to `/api/chat`, displays the JSON response in the DOM, and shows the 30 s safety-timeout / 503 / network-error message if the request fails.
 - **Language:** Vanilla JavaScript (ES2022, no bundler). **Why:** the widget is ~150 lines; a framework would be more code than the widget itself.
 - **Model:** N/A — calls the proxy.
 - **Interfaces:**
@@ -629,3 +629,5 @@ Added by this spec:
 **Amended:** *2026-11-15 — Week 8: one tool section added.*
 
 **Amended:** *2026-12-12 — hosting decided (Cloudflare Pages); chatbot backend switched to `functions/api/chat.js` (JavaScript, no Pyodide); `scripts/build_site.py` produces `chat/generated.js` (one generated module exporting `SYSTEM_PROMPT` and `REFUSAL`) — no raw YAML in the HTML; the grounding prompt lives in `chat/system_prompt.txt`, used by the function and the eval as the single source of truth; refusal is written by code (the voice pattern); the default model is Haiku 4.5 with `minimax/minimax-m3` as the cheap comparison (the eval fills in the comparison); adversarial test set moved to a dedicated `eval/` component with the gate `OPENROUTER_API_KEY` set AND `EVAL=1`; voice and tools stay local labs on the Sam Rivera stand-in profile.*
+
+**Amended:** *2026-12-12 — chatbot response format switched from Server-Sent Events to plain JSON `{answer: string}`. Reasons: the chatbot's answers are two or three sentences; SSE added streaming complexity (ReadableStream parsing, fallback rendering, mid-stream error handling) for no user-visible benefit at this length, and plain JSON is what `tests/chat.test.mjs` exercises. The behaviour numbers above that referenced streaming ("streams tokens ending in `data: [DONE]`") are updated in place to assert the JSON shape `{answer: string}`.*

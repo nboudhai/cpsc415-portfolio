@@ -7,8 +7,10 @@
 A plain statement of what it does and does not do.
 
 ## Why this choice?
-What alternatives existed, including language and model, and what trade-offs were weighed.
-
+- Chat function in JavaScript, not Python: Cloudflare Pages Functions run
+  JavaScript; Python stays for the schema, build, tests and eval. The prompt
+  and profile are baked into one generated module at build time (Workers have
+  no file system), so the function never parses YAML.
 ## What breaks?
 Fragile points, assumptions, blast radius.
 
@@ -33,6 +35,9 @@ Fragile points, assumptions, blast radius.
 - Live voice path: a misheard in-scope question gets a true answer about the
   wrong thing; nothing compares the transcript with the profile.
 - Behavior 11 (misheard question falls to the refusal) has no no-key test.
+- Running `wrangler pages dev` creates a .wrangler/ cache folder in the
+  repo; it was not in .gitignore until the PR showed it as untracked.
+  Local state must never be committed.
 
 ### What did I learn? (agent confidently wrong, caught)
 - Told to show CHECKS.md before saving; it saved first.

@@ -1,82 +1,183 @@
 # data/profile.yaml
-# Every TODO_FILL_IN marker below must be replaced before deploy.
-# `python scripts/validate_profile.py` warns on each marker (exit 0);
-# `python scripts/validate_profile.py --strict` and the deploy workflow
-# fail on each marker (exit 1).
+# Single source of truth for the site and the chatbot. Unfinished fields carry
+# the placeholder marker; `python scripts/validate_profile.py --strict` fails
+# while any marker remains.
 
 profile:
   name: "Nadia Boudhaim Maguire"
-  tagline: "TODO_FILL_IN one-line tagline shown under the name"
+  tagline: "Computer Science and Physics student at Trinity College, building AI-integrated software with tests and honest limits"
   location: "Hartford, Connecticut"
   pronouns: "she/her"
 
 about:
-  short_bio: "TODO_FILL_IN short bio (~2 sentences) for the About section"
-  long_bio: "TODO_FILL_IN longer bio (~1 paragraph) used as chatbot grounding material"
+  short_bio: "I am a Computer Science and Physics double major at Trinity College (expected May 2028), originally from Belfast, Northern Ireland. This semester I built AI-integrated applications in two team projects and a series of labs, and before that I worked on machine-learning noise prediction for LIGO in a physics research lab."
+  long_bio: "I am a double major in Computer Science and Physics at Trinity College in Hartford, Connecticut, expected to graduate in May 2028, with a 3.7 GPA and Faculty Honors in Fall 2024, Spring 2025, and Fall 2025. I grew up in Belfast, Northern Ireland. My software work so far is coursework and research, not industry: in CPSC 415 (AI Integration, Fall 2026) I built AI-integrated applications through an artifact chain of intent, spec, plan, tests, and reviewed pull requests, including two team projects (FitLab and FastFlightsMCP). In Spring 2026 I was a research assistant in Trinity's New Horizons Laboratory on a team working on machine-learning noise prediction for Advanced LIGO, where my part focused on the filter cavity. Outside of code, most of my work is with people: I am a Community Assistant, a First-Year Seminar Mentor, an International Student Mentor, a Sutton Trust Fulbright Team Leader, and president of a campus food pantry organization."
 
 projects:
-  - id: "TODO_FILL_IN-project-slug-kebab-case"
-    title: "TODO_FILL_IN project title"
-    role: "TODO_FILL_IN your role (e.g. Solo developer, Backend lead)"
+  - id: "fastflights-mcp"
+    title: "FastFlightsMCP: an MCP server for flight search, with an agent"
+    role: "Team member (team of three); I owned the agent loop, the search_airports tool, and the billed eval and CI"
     dates:
-      # 0001-01 is a structurally valid YYYY-MM placeholder; replace before deploy.
-      start: "0001-01"  # TODO_FILL_IN replace with real YYYY-MM
-      end: "present"
+      start: "2026-11"
+      end: "2026-12"
     links:
       - label: "Repo"
-        url: "https://TODO_FILL_IN.example.com/repo"
+        url: "https://github.com/Gabbykoms/FastFlightsMCP"
     technologies:
-      - "TODO_FILL_IN language or framework"
-      - "TODO_FILL_IN another language or framework"
-    what_is_this: "TODO_FILL_IN plain-language description of the project"
-    why_this_choice: "TODO_FILL_IN why this technology, design, or approach"
-    what_breaks: "TODO_FILL_IN failure mode or known limitation"
-    what_did_i_learn: "TODO_FILL_IN the most useful thing you took away"
+      - "Python"
+      - "Model Context Protocol (MCP)"
+      - "OpenRouter"
+      - "SearchApi (Google Flights data)"
+      - "pytest"
+      - "GitHub Actions"
+    what_is_this: "Team Project 2 for CPSC 415: an MCP server that exposes flight-search tools backed by SearchApi's Google Flights data, plus our own agent that discovers those tools from the server and uses them to answer travel questions. My parts were the agent loop (our own loop, no agent framework, with a step cap and a cost cap), the search_airports tool that turns a place name into airport codes, and the billed eval of five tasks that runs in CI on main."
+    why_this_choice: "We wrote our own agent loop instead of using a framework so that every way a run can end (answer, step cap, cost cap) is a line of our code we can point to and test without a key. The eval checks the agent's trace, not just its final answer, because a model can guess a correct-looking answer without calling a tool, and only the trace shows that. One of the five eval tasks is an unknown place, where the right behavior is to not invent an airport."
+    what_breaks: "The eval's checks can reject a right answer that is worded differently, and the same model can take a different path on the same task from run to run. The eval depends on the hosted server and on SearchApi credits, so a rate limit turns a run red for reasons that are not the model's. One search_airports bug was still open at submission, so the green CI run required 3 of 5 cases instead of 5, and we disclosed that in CHECKS.md."
+    what_did_i_learn: "The agent that wrote our eval harness reused one server connection for every case, so four of five cases crashed with zero steps and looked like model failures; a harness an agent writes needs its own test. In CI, the only error was an unhelpful ExceptionGroup until I printed the cause inside it, which showed I had pasted the API key secret in truncated. A teammate's review also caught that the first search_airports version sent the SearchApi key as a URL parameter, which put it in the server logs. I learned to check where a secret travels, not only what a tool returns."
+
+  - id: "fitlab"
+    title: "FitLab: outfit generation with a vision critique"
+    role: "Team member (team of three); I owned the critique checker, the weather feature, and remix"
+    dates:
+      start: "2026-09"
+      end: "2026-11"
+    links:
+      - label: "Repo"
+        url: "https://github.com/Gabbykoms/fitlab"
+    technologies:
+      - "Python"
+      - "OpenRouter (image generation and vision models)"
+      - "pytest"
+      - "Playwright"
+    what_is_this: "Team Project 1 for CPSC 415: a web app that generates an outfit image from a brief and then has a vision model critique the generated image. My parts were the critique checker (the model scores the outfit image; our code validates the JSON, recomputes the overall score itself, and decides whether to retry), the weather feature that feeds conditions into the brief, and remix, which regenerates a look with changes."
+    why_this_choice: "The critique checker follows the same rule as my receipt-reader lab: never trust the model's own arithmetic, so code recomputes the overall score from the parts and retries at most twice to cap the cost. I compared a cheaper and a stronger vision model on real outfit images from the app before choosing, instead of picking the stronger one by default."
+    what_breaks: "The model sometimes wraps its JSON in prose, which the checker has to reject or retry. A reasoning model can spend its whole token budget thinking and return nothing usable. Retries cost money, which is why they are capped. The weather feature failed on Windows until we added the tzdata package, because Python's zoneinfo has no time zone data there by default."
+    what_did_i_learn: "The agent wrote a reasoning setting into our spec that the API would silently ignore, and I caught it before it shipped; I learned to check configuration values against the provider's documentation rather than the agent's output. I also learned to review teammates' pull requests against a written review policy, and that tests passing against a stand-in server do not prove the real app works."
 
 research:
-  - id: "TODO_FILL_IN-research-slug-kebab-case"
-    title: "TODO_FILL_IN research title"
-    venue: "TODO_FILL_IN conference, journal, or course"
+  - id: "ligo-filter-cavity-noise"
+    title: "Machine-learning prediction of microseismic noise in Advanced LIGO's filter cavity"
+    venue: "New Horizons Laboratory, Department of Physics, Trinity College (research assistant with Prof. Eyal Schwartz)"
     year: 2026
-    abstract: "TODO_FILL_IN optional abstract used as chatbot grounding material"
-    links:
-      - label: "Write-up"
-        url: "https://TODO_FILL_IN.example.com/write-up"
+    abstract: "TODO_FILL_IN From January to May 2026 I was a research assistant with Prof. Eyal Schwartz on a team of five students working on squeezed-light filter cavities for the LIGO gravitational-wave detectors. The team built temporal convolutional network (TCN) pipelines to predict nonlinear microseismic noise couplings across six Advanced LIGO optical cavities. Each of us owned a cavity; two senior teammates led the work, one carrying the machine learning and the other integrating everyone's data and analyzing the non-quiet data. My cavity was the filter cavity (FC): [what you did]. I wrote Python code to model cavity performance and explored whether machine-learning methods could outperform the existing linear-filter approach."
 
 resume:
   education:
-    - institution: "Trinity College, CT"
+    - institution: "Trinity College, Hartford, CT"
       degree: "Bachelor of Science"
-      field: "Computer Science and Physics"
+      field: "Computer Science and Physics (double major)"
       dates:
         start: "2024-09"
-        end: "present"
-      notes: "TODO_FILL_IN optional one-line note"
+        end: "2028-05"
+      notes: "Expected May 2028. GPA 3.7/4.0. Faculty Honors Fall 2024, Spring 2025, Fall 2025. Coursework includes Data Structures and Algorithms, Foundations of Programming Languages, Intro to Computer Systems, and AI Integration."
 
   experience:
-    - org: "TODO_FILL_IN organization name"
-      role: "TODO_FILL_IN your role"
+    - org: "New Horizons Laboratory, Department of Physics, Trinity College"
+      role: "Research Assistant"
       dates:
-        start: "0001-01"  # TODO_FILL_IN replace with real YYYY-MM
-        end: "0001-01"  # TODO_FILL_IN replace with real YYYY-MM or 'present'
+        start: "2026-01"
+        end: "2026-05"
       bullets:
-        - "TODO_FILL_IN one short bullet (2-5 total)"
-        - "TODO_FILL_IN another short bullet"
+        - "One of five students on a team with Prof. Eyal Schwartz working on squeezed-light filter cavities for LIGO; I owned the filter cavity, with two senior teammates leading the machine learning and data integration."
+        - "Wrote Python code to model cavity performance and explored whether machine learning could outperform the existing linear approach."
+    - org: "The Bantam Network, Trinity College"
+      role: "Community Assistant"
+      dates:
+        start: "2026-09"
+        end: "present"
+      bullets:
+        - "Plan, market, and host monthly events for residential students; the launch embroidery workshop in the campus makerspace drew 35 to 40 attendees."
+        - "Ran A Slice of Sweetness, an apple-dipping station in the dining hall that served about 100 students."
+        - "Ran an alcohol awareness tabling event in the dining hall with interactive stations (a trivia wheel and a pour-accuracy challenge), giveaways, and a raffle worth over $250; about 50 students took part."
+        - "Coordinate with dining services, the Health and Wellness Coordinator, and Campus Safety on budgets, proposals, and promotion, and run post-event surveys to improve the next program."
+    - org: "Trinity College"
+      role: "First-Year Seminar Mentor"
+      dates:
+        start: "2026-09"
+        end: "present"
+      bullets:
+        - "Designated peer mentor for 16 first-years in a seminar on music, identity, and politics in the Irish tradition, attending every class and helping the professor plan and lead discussions."
+        - "Check in with each student individually and build a personal, professional relationship as their first point of contact for college adjustment worries and questions."
+        - "Teach practical skills such as course and housing registration, and connect students with the right people and campus offices when they need more support."
+        - "Organize the seminar's class field trips and manage its budget."
+        - "Track upcoming assignments and remind students of syllabus deadlines."
+    - org: "Office of International Students and Scholars, Trinity College"
+      role: "International Student Mentor"
+      dates:
+        start: "2025-08"
+        end: "present"
+      bullets:
+        - "Each fall (2025 and 2026), lead orientation panels and activities on cultural adjustment, academic expectations, and campus life."
+        - "Mentor a cohort of three international first-years through regular check-ins, flagging ongoing concerns to OISS staff."
+    - org: "Peter B's Espresso, Trinity College"
+      role: "Barista"
+      dates:
+        start: "2025-08"
+        end: "present"
+      bullets:
+        - "Prepare espresso and specialty drinks for students, faculty, and guests, with friendly, energetic service and rapport with regular customers."
+        - "Adapt to each customer's needs, recommending drinks and adjusting orders to what they want."
+        - "Restock supplies, track inventory, handle cash, and clean as I go so the workspace is ready for the next shift."
+    - org: "Sutton Trust Fulbright US Programme"
+      role: "Team Leader"
+      dates:
+        start: "2024-04"
+        end: "present"
+      bullets:
+        - "Team Leader for three cohorts of a programme that helps UK students from disadvantaged backgrounds explore studying at US universities, mentoring groups of 8 to 10 students."
+        - "Helped deliver residential programmes in England and the United States, working with core staff on logistics, schedules, and activities."
+        - "Facilitated sessions, joined panel discussions, led Q&A segments, and spoke about extracurricular involvement and seizing academic and leadership opportunities."
+        - "Kept in close contact with staff and fellow team leaders to support student wellbeing, engagement, and safeguarding."
+        - "Carried out nightly supervision and dorm patrols during residentials to uphold programme rules and keep students safe."
+    - org: "Foodies Student Organization, Trinity College"
+      role: "President"
+      dates:
+        start: "2025-02"
+        end: "present"
+      bullets:
+        - "Run restocking, marketing, and operations for a campus food pantry, partnering with professors on outreach events."
+        - "The organization received the New and Innovative Program of the Year award for 2025-26."
 
 interests:
   - name: "TODO_FILL_IN interest name"
     description: "TODO_FILL_IN one or two sentences"
-
-  - name: "TODO_FILL_IN another interest"
-    description: "TODO_FILL_IN one or two sentences"
+  - name: "Community work in Belfast"
+    description: "On the Active Communities Network youth committee (2022 to 2024) I helped run cross-community campaigns and co-created a televised public art mural on a West Belfast peace wall."
 
 skills:
-  - name: "TODO_FILL_IN a skill you have shipped"
+  - name: "Python"
     level: "shipped"
-    context: "TODO_FILL_IN where you used it (one line)"
-  - name: "TODO_FILL_IN a skill you are actively learning"
+    context: "All CPSC 415 labs and both team projects; modeling code in the LIGO research lab."
+  - name: "pytest and tests-first development"
+    level: "shipped"
+    context: "Failing tests committed before code in every CPSC 415 lab and both team projects, including no-key tests with a scripted model."
+  - name: "LLM integration through OpenRouter"
+    level: "shipped"
+    context: "Chat, structured output, vision critique, speech, and tool calling in CPSC 415 labs, FitLab, and FastFlightsMCP."
+  - name: "Tool calling and agent loops"
+    level: "shipped"
+    context: "Week 8 tool loop in this portfolio and the FastFlightsMCP agent loop, both with step caps and validation in code."
+  - name: "Model Context Protocol (MCP)"
+    level: "shipped"
+    context: "FastFlightsMCP team project: a server exposing flight tools and an agent that discovers them."
+  - name: "Pydantic"
+    level: "shipped"
+    context: "The schema and validator for this profile file."
+  - name: "Git and GitHub pull-request workflow"
+    level: "shipped"
+    context: "Branches, reviewed pull requests, and tags in both team projects and this portfolio."
+  - name: "Playwright browser checks"
+    level: "shipped"
+    context: "Browser checks in FitLab and in this portfolio's voice page, including that no API key reaches the browser."
+  - name: "GitHub Actions CI"
+    level: "shipped"
+    context: "Ran the FastFlightsMCP billed eval in CI on main."
+  - name: "TODO_FILL_IN JavaScript (where shipped?)"
+    level: "shipped"
+    context: "TODO_FILL_IN"
+  - name: "Deploying a site with a serverless function"
     level: "learning"
-    context: "TODO_FILL_IN what you are doing to learn it (one line)"
+    context: "Deploying this portfolio on Cloudflare Pages with the chatbot behind a small function that holds the key."
 
 not_yet:
   - topic: "TODO_FILL_IN a skill or tool you have deliberately deprioritized"

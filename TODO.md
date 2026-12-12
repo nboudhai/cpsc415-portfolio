@@ -54,3 +54,14 @@
 &#x20;     when it becomes visible — a 502 should cost seconds, not
 &#x20;     minutes.
 
+
+# To do before portfolio-final (December 14)
+
+- [x] profile.yaml experience bullets reworked (Community Assistant, FYSM, Barista, Sutton Trust).
+- [ ] profile.yaml research abstract: replace [what you did] with my FC work, remove the marker.
+- [ ] profile.yaml skills: JavaScript (where shipped?) or move it to learning.
+- [ ] profile.yaml interests: replace the placeholder interest.
+- [ ] profile.yaml not_yet: 3-4 real items with reasons in my own words.
+- [ ] Check "originally from Belfast" and FitLab's model-comparison sentence.
+- [ ] validate_profile.py --strict passes before deploy.
+

@@ -13,8 +13,10 @@ What alternatives existed, including language and model, and what trade-offs wer
 Fragile points, assumptions, blast radius.
 
 ## What did I learn?
-Concretely. Include places where the agent was confidently wrong and you caught it.
-What did you learn about reading code or using concepts that were unfamiliar to you?
+- Pasting YAML into Notepad doubled the indentation (Notepad kept the old
+  line's leading spaces), and the validator failed with "mapping values are
+  not allowed here". The validator caught it before commit; indentation is
+  structure in YAML.
 
 
 

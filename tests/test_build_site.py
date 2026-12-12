@@ -21,6 +21,10 @@ Coverage:
     with the expected shapes.
   * ``REFUSAL`` contains the rendered name, email, and LinkedIn URL — the
     template tokens are gone.
+  * ``assets/chat.js`` and ``assets/site.css`` are copied to ``dist/assets/``.
+  * The chat widget scaffolding (``<script src="assets/chat.js">`` and a
+    ``<label>``) is rendered into ``dist/index.html`` when an assets dir
+    is provided.
   * An invalid profile (schema error) makes ``build()`` raise; nothing is
     written.
 """
@@ -332,3 +336,45 @@ def test_build_fails_on_invalid_profile(tmp_path: Path) -> None:
 
     assert not (out_dir / "index.html").exists(), "index.html should not be written on validation failure"
     assert not (chat_dir / "generated.js").exists(), "generated.js should not be written on validation failure"
+
+
+# ---------------------------------------------------------------------------
+# Chat widget scaffolding — assets copied and referenced from index.html
+# ---------------------------------------------------------------------------
+
+
+def test_build_copies_widget_assets(tmp_path: Path) -> None:
+    """``assets/chat.js`` and ``assets/site.css`` are copied to ``dist/assets/``."""
+    assets_dir = tmp_path / "assets"
+    assets_dir.mkdir()
+    (assets_dir / "chat.js").write_text("// chat widget stub\n", encoding="utf-8")
+    (assets_dir / "site.css").write_text("/* site css stub */\n", encoding="utf-8")
+
+    profile = _write_profile(tmp_path)
+    prompt = _write_prompt(tmp_path)
+    out_dir = tmp_path / "dist"
+    chat_dir = tmp_path / "chat"
+    chat_dir.mkdir()
+    build(profile, prompt, out_dir, chat_dir, assets_dir)
+
+    assert (out_dir / "assets" / "chat.js").read_text(encoding="utf-8") == "// chat widget stub\n"
+    assert (out_dir / "assets" / "site.css").read_text(encoding="utf-8") == "/* site css stub */\n"
+
+
+def test_dist_index_html_includes_widget_script_and_label(tmp_path: Path) -> None:
+    """``dist/index.html`` references the widget script and contains a ``<label>`` for the input."""
+    assets_dir = tmp_path / "assets"
+    assets_dir.mkdir()
+    (assets_dir / "chat.js").write_text("// stub\n", encoding="utf-8")
+    (assets_dir / "site.css").write_text("/* stub */\n", encoding="utf-8")
+
+    profile = _write_profile(tmp_path)
+    prompt = _write_prompt(tmp_path)
+    out_dir = tmp_path / "dist"
+    chat_dir = tmp_path / "chat"
+    chat_dir.mkdir()
+    build(profile, prompt, out_dir, chat_dir, assets_dir)
+
+    html = (out_dir / "index.html").read_text(encoding="utf-8")
+    assert "assets/chat.js" in html, "widget script tag missing from index.html"
+    assert "<label" in html, "label tag missing from index.html"

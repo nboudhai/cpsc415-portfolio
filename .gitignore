@@ -1,6 +1,7 @@
 # secrets and local agent settings
 .env
 .env.*
+.dev.vars
 .claude/settings.local.json
 
 # OS and editors

@@ -55,11 +55,12 @@ function envWith(key) {
   return { OPENROUTER_API_KEY: key };
 }
 
-async function runHandler({ request, env, fetchResponse }) {
+async function runHandler({ request, env, fetchResponse, fetchImpl }) {
   const originalFetch = globalThis.fetch;
   const calls = [];
   globalThis.fetch = async (...args) => {
     calls.push(args);
+    if (fetchImpl) return fetchImpl(...args);
     return fetchResponse;
   };
   try {
@@ -163,6 +164,58 @@ test("503: missing OPENROUTER_API_KEY returns 503 and never calls fetch", async 
   });
   assert.equal(response.status, 503);
   assert.equal(calls.length, 0, "fetch must not be called when the API key is missing");
+});
+
+// ---------------------------------------------------------------------------
+// 502 paths — fetch IS called, but OpenRouter fails; the key must not leak
+// ---------------------------------------------------------------------------
+
+test("502: fetch rejects (network error) returns 502 and never leaks the key", async () => {
+  const { response, calls } = await runHandler({
+    request: jsonRequest({ messages: [{ role: "user", content: "hi" }] }),
+    env: envWith("super-secret-key-1234"),
+    fetchImpl: () => { throw new TypeError("network down"); },
+  });
+  assert.equal(response.status, 502);
+  assert.equal(calls.length, 1, "fetch should be called for a valid request");
+  const text = await response.text();
+  assert.ok(
+    !text.includes("super-secret-key-1234"),
+    "API key must not appear in the error body",
+  );
+});
+
+test("502: OpenRouter returns 500 returns 502 and never leaks the key", async () => {
+  const { response, calls } = await runHandler({
+    request: jsonRequest({ messages: [{ role: "user", content: "hi" }] }),
+    env: envWith("super-secret-key-1234"),
+    fetchResponse: new Response("upstream error", { status: 500 }),
+  });
+  assert.equal(response.status, 502);
+  assert.equal(calls.length, 1, "fetch should be called for a valid request");
+  const text = await response.text();
+  assert.ok(
+    !text.includes("super-secret-key-1234"),
+    "API key must not appear in the error body",
+  );
+});
+
+test("502: unparseable body returns 502 and never leaks the key", async () => {
+  const { response, calls } = await runHandler({
+    request: jsonRequest({ messages: [{ role: "user", content: "hi" }] }),
+    env: envWith("super-secret-key-1234"),
+    fetchResponse: new Response("not json{", {
+      status: 200,
+      headers: { "Content-Type": "application/json" },
+    }),
+  });
+  assert.equal(response.status, 502);
+  assert.equal(calls.length, 1, "fetch should be called for a valid request");
+  const text = await response.text();
+  assert.ok(
+    !text.includes("super-secret-key-1234"),
+    "API key must not appear in the error body",
+  );
 });
 
 // ---------------------------------------------------------------------------

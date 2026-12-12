@@ -72,7 +72,7 @@ One entry per component. Each has the required two design decisions.
   - `chat/system_prompt.txt` — committed source template (the single source of truth for the prompt; see `System prompt` below).
   - `chat/generated.js` — **generated** by `scripts/build_site.py`; exports `SYSTEM_PROMPT` (template with the validated profile inlined) and `REFUSAL` (text with `name`, `email`, `linkedin` filled in). Gitignored; Wrangler's import resolver bundles it into `functions/api/chat.js` at deploy time, so it never appears as a separate asset in `dist/` (`dist/` is public).
   - `scripts/build_site.py` — reads the YAML, runs the validator, fills the HTML template, writes `index.html`, reads `chat/system_prompt.txt`, substitutes the validated profile, writes `chat/generated.js`. Deploy is by hand: `python scripts/build_site.py`, then `npx wrangler pages deploy dist`.
-- **Dependencies:** `pyyaml`, `jinja2` (template only; no JS framework), `pydantic` (validator).
+- **Dependencies:** `pyyaml`, `pydantic` (validator). HTML assembly uses plain Python f-strings (no template engine, no JS framework).
 
 ### Chatbot backend proxy (`functions/api/chat.js`)
 

@@ -7,8 +7,10 @@
 A plain statement of what it does and does not do.
 
 ## Why this choice?
-What alternatives existed, including language and model, and what trade-offs were weighed.
-
+- Chat function in JavaScript, not Python: Cloudflare Pages Functions run
+  JavaScript; Python stays for the schema, build, tests and eval. The prompt
+  and profile are baked into one generated module at build time (Workers have
+  no file system), so the function never parses YAML.
 ## What breaks?
 Fragile points, assumptions, blast radius.
 

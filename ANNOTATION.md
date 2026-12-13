@@ -1,66 +1,26 @@
-# Four-question annotation
-
-<!-- Required for every project in the portfolio and every team project.
-     Written by you, not the agent. This is what the Comprehension Defense asks about. -->
-
 ## What is this?
-A plain statement of what it does and does not do.
+
+It is a one-page portfolio built from a single `data/profile.yaml` file with six sections: about, résumé, projects, research, interests, and contact. Every project entry lays out four specific fields: what it is, why I built it, what breaks, and what I learned.
+
+To help recruiters and prepare for Prof. Kousen's live demo, the site includes a chatbot that answers questions strictly from that profile data. If someone asks about something not covered, the model outputs `OUT_OF_SCOPE` and the server code swaps in a clean refusal with my email and LinkedIn. The site is live at `nadia-bmaguire.pages.dev` with the API key kept safely inside the server function rather than the browser. I tested it against 15 adversarial questions across two models (`CHECKS.md`), and intentionally left out extras like conversation memory, streaming, a contact form, or the voice and tool features from the Week 7 and 8 local labs.
 
 ## Why this choice?
-- Chat function in JavaScript, not Python: Cloudflare Pages Functions run
-  JavaScript; Python stays for the schema, build, tests and eval. The prompt
-  and profile are baked into one generated module at build time (Workers have
-  no file system), so the function never parses YAML.
+
+I used YAML paired with Pydantic so the profile is easy to edit by hand while code catches mistakes, including a `--strict` flag that blocks deployment if any placeholders are left behind. Everything runs on plain HTML and JavaScript without a framework, hosted on Cloudflare Pages because it is free and includes a built-in secret store. Because Pages Functions run JavaScript and Workers have no file system, a Python build step bakes the prompt and profile into a `generated.js` file outside of the public `dist/` folder, while Python still handles the tests and evals.
+
+For safety and reliability, the server writes the refusal text directly in code so the model cannot hallucinate a broken link, and any appearance of the `OUT_OF_SCOPE` token rejects the whole message rather than risking a half-invented answer. I also chose Haiku over minimax: even though minimax is about seven times cheaper, it returned a blank chat bubble on a React question, and reliability matters most during a live demo. Finally, I locked the site to a dedicated API key with a $2 spending cap and a one-month expiration so any potential leak is tightly contained.
+
 ## What breaks?
-Fragile points, assumptions, blast radius.
+
+* **Rigid eval checks:** In the first eval run, 8 out of 11 flagged "failures" were actually accurate answers phrased differently, like "not an expert in C" tripping a substring check for "expert in C."
+* **Unverified in-scope claims:** The server does not fact-check allowed answers on the fly, meaning a subtle fabrication inside an in-scope response would only get caught during offline evals.
+* **All-or-nothing refusals:** Because `OUT_OF_SCOPE` anywhere in the response triggers a full block, the bot drops useful partial answers when a user asks a multi-part question.
+* **Manual updates and key expiration:** The live profile goes stale until I rebuild and redeploy it by hand, and the chatbot will return an error once the $2 key runs dry or hits its one-month limit.
+* **Local lab quirks:** In the earlier labs, the Week 5 guard relied on a substring match against `spec.md` (allowing `pip install openrouter` because the spec mentions OpenRouter), the 30-second recording cap is enforced only on the client page and can be skipped by a crafted request, and a misheard in-scope voice question gets an accurate answer about the wrong thing because nothing checks the transcript against the profile.
 
 ## What did I learn?
-- Pasting YAML into Notepad doubled the indentation (Notepad kept the old
-  line's leading spaces), and the validator failed with "mapping values are
-  not allowed here". The validator caught it before commit; indentation is
-  structure in YAML.
 
-
-
-## Raw notes (2026-11-08) — fold into the four answers before portfolio-final
-
-### What breaks?
-- Week 5 guard does a substring match on spec.md: `pip install openrouter` was
-  allowed because spec.md mentions "OpenRouter" the service (voice/CHECKS.md).
-- guard.py reads spec.md without encoding="utf-8"; on Windows a character like
-  "←" could crash it, and a crashed guard fails open (suspected, untested).
-- data/profile.yaml line 2 is a comment containing TODO_FILL_IN, so
-  `validate_profile.py --strict` fails even after every field is filled in.
-- The 30-second recording cap is page-side only; a crafted request skips it.
-- Live voice path: a misheard in-scope question gets a true answer about the
-  wrong thing; nothing compares the transcript with the profile.
-- Behavior 11 (misheard question falls to the refusal) has no no-key test.
-- Running `wrangler pages dev` creates a .wrangler/ cache folder in the
-  repo; it was not in .gitignore until the PR showed it as untracked.
-  Local state must never be committed.
-
-### What did I learn? (agent confidently wrong, caught)
-- Told to show CHECKS.md before saving; it saved first.
-- Invented a "web scraper" project in Sam Rivera's profile (there are two
-  projects: RAG and Receipt reader).
-- First Week 7 plan: gitignored the spoken answers the submission requires;
-  bash commands on Windows; a wrong relative path; a duplicate billed
-  transcription; claimed a CI grep that does not exist; treated "boot camp" as
-  equal to "bootcamp".
-- First Week 7 plan's key check would never be empty: the repo legitimately
-  contains "sk-or" in placeholders. Search for the key's shape instead.
-- Good habit seen: the agent ran the key searches before writing claims about
-  them. Checking, not asserting.
-- Windows PowerShell 5.1: `>>` writes UTF-16 (broke requirements.txt);
-  Get-Content shows UTF-8 as "â€”" unless given -Encoding UTF8.
-- Windows: a request to http://localhost took about 2 s, the same request to
-  http://127.0.0.1 took 0 s (name resolution, not the server). Using
-  127.0.0.1 cut the voice test suite from 30 s to 6 s. The browser check
-  should say which name it used.
-
-### Why this choice? (Week 7 decisions)
-- One-shot voice turn with the transcript shown (editing = later intent).
-- The model replies OUT_OF_SCOPE; code writes the refusal, so no model reply
-  ever carries a URL and the refusal cannot drift.
-- Own-voice clips committed: required by the submission; risk accepted.
-- Billed tests need the key AND VOICE_EVAL=1, because my key is always set.
+* **Never trust an agent blindly:** The coding agent confidently wrote a spec putting `generated.js` inside `dist/`, which would have exposed the system prompt publicly, and later, in its tests commit, dropped a key check it called "over-aggressive." Catching both taught me to review diffs closely and verify that real security checks remain intact.
+* **Fix the prompt, not the test:** Haiku answered "No" when asked if I'm dropping physics, inferring my future from my present; a single prompt rule fixed the behavior in run two. Rather than loosening the eval assertions to make the numbers look better, I recorded manual verdicts by hand.
+* **Keep the profile honest:** While writing my own data, I realized listing TensorFlow and ML was an overclaim since I had only adapted a template, so I cut TensorFlow and moved ML to a `not_yet` list. I also made sure my research section honestly states that the linear baseline beat the TCN on my cavity, rather than taking credit for the team's later wins.
+* **Keep prompts small and watch Windows quirks:** Asking the agent to do one massive spec rewrite burned over 70k tokens, proving that small, targeted prompts are much cheaper and easier to verify. On the tooling side, working on Windows meant dealing with Notepad doubling YAML indentation, untracked `.wrangler/` folders, and remembering to pass `-Encoding UTF8` when reading files.

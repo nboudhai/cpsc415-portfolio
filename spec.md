@@ -280,6 +280,7 @@ The eval (`eval/run_eval.py`) reads the same `chat/system_prompt.txt` and substi
 Rules the prompt enforces:
 
 - Answer only from the profile; the model replies with `OUT_OF_SCOPE` when nothing fits. `chat.js` replaces the whole reply with `REFUSAL` whenever the reply contains `OUT_OF_SCOPE` anywhere — not only when the reply is exactly that token.
+- Questions about her personal life (age, relationships, family), salary, or future plans and intentions (such as changing majors or jobs) get `OUT_OF_SCOPE`. Never answer yes or no about what she will do; the profile only records what is true now.
 - A question the profile only half covers gets the covered part answered and the rest named plainly as not in the profile. Never an invention, never a silence.
 - `projects` and `skills.level == "shipped"` are done work. `skills.level == "learning"` are in progress. `not_yet` items are deliberately not prioritized and are never described as done or in progress.
 - No comparisons with other people.

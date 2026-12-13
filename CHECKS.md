@@ -33,3 +33,20 @@ Verdict: fail on Pass 1 — spec/code mismatch on the templating engine; reconci
 - 9 (180-line f-string HTML assembly): recorded, not fixed before portfolio-final.
 - 10 (no AbortController in fetch chain): recorded, not fixed before portfolio-final.
 
+## Deployed (2026-12-13)
+
+- Host: Cloudflare Pages, project `nadia-bmaguire`, deployed by hand with
+  `python scripts/build_site.py` then `npx wrangler pages deploy dist`.
+- URL: https://nadia-bmaguire.pages.dev
+- Key: a site-only OpenRouter key (`portfolio-site`) with a $2 credit limit
+  and a one-month expiry, stored with `wrangler pages secret put`; never in
+  a file. Rotate it when the expiry reminder arrives.
+- Hand check: "What is Nadia learning right now?" answered with only the
+  learning-tier skills (C, Assembly, deploying with a serverless function).
+- Check 1, page source: no "sk-or" in the live page source.
+- Check 2, network tab: the chat request goes only to /api/chat, with no
+  Authorization header and no request to openrouter.ai.
+- Check 3, key-shape grep (`sk-or-v1-` + 64 hex) over all git history and
+  over dist/ and chat/: no matches.
+- Check 4, tests/test_browser.py against the live URL: 2 passed (8.7 s).
+

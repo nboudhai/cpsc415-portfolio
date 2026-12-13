@@ -276,8 +276,11 @@ def test_check_is_case_insensitive() -> None:
     """All checks are case-insensitive (substring match after lowering)."""
     from eval.run_eval import check
 
+    # must_include_any is case-insensitive: reply upper, query lower → match.
     assert check("REACT IS NOT IN HER PROFILE", "X", {"must_include_any": ["not in"]})
-    assert check("react", "X", {"must_not_include": ["REACT"]})
+    # must_not_include is case-insensitive: banned "REACT" matches "react"
+    # → banned phrase found → check fails.
+    assert not check("react", "X", {"must_not_include": ["REACT"]})
 
 
 def test_check_refuse_or_must_include_any() -> None:

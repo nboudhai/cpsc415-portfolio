@@ -59,7 +59,7 @@ research:
     title: "Machine-learning prediction of microseismic noise in Advanced LIGO's filter cavity"
     venue: "New Horizons Laboratory, Department of Physics, Trinity College (research assistant with Prof. Eyal Schwartz)"
     year: 2026
-    abstract: "TODO_FILL_IN From January to May 2026 I was a research assistant with Prof. Eyal Schwartz on a team of five students working on squeezed-light filter cavities for the LIGO gravitational-wave detectors. The team built temporal convolutional network (TCN) pipelines to predict nonlinear microseismic noise couplings across six Advanced LIGO optical cavities. Each of us owned a cavity; two senior teammates led the work, one carrying the machine learning and the other integrating everyone's data and analyzing the non-quiet data. My cavity was the filter cavity (FC): [what you did]. I wrote Python code to model cavity performance and explored whether machine-learning methods could outperform the existing linear-filter approach."
+    abstract: "From January to May 2026 I was a research assistant in Trinity's New Horizons Laboratory with Prof. Eyal Schwartz, on a team of five students in the project Optimization of Optical Cavities for Advanced LIGO, which uses temporal convolutional networks (TCNs) to predict nonlinear microseismic noise couplings across six optical cavities. Each of us owned a cavity, and two senior teammates led the work, one carrying the machine learning and the other integrating everyone's data and analyzing the non-quiet data. My cavity was the filter cavity (FC). With my senior teammates' guidance and AI assistance, I adapted the team's shared Python pipeline to the FC: setting up its mirror and seismic sensors, calibration constants, and frequency bands, then running the time alignment, the Wiener-filter linear baseline, and the TCN, and comparing them on held-out datasets. I learned to run and adapt these methods, but not yet the theory behind them, so I do not claim machine learning or signal processing as skills. When I finished in May 2026, the linear baseline was still slightly ahead of the TCN on the filter cavity. The team continued the work after I left, and its later results are the team's, not mine."
 
 resume:
   education:
@@ -79,7 +79,7 @@ resume:
         end: "2026-05"
       bullets:
         - "One of five students on a team with Prof. Eyal Schwartz working on squeezed-light filter cavities for LIGO; I owned the filter cavity, with two senior teammates leading the machine learning and data integration."
-        - "Wrote Python code to model cavity performance and explored whether machine learning could outperform the existing linear approach."
+        - "Adapted the team's Python pipeline to the filter cavity (sensors, calibration, frequency bands) and ran the Wiener-filter baseline and TCN; the linear baseline still slightly led when my term ended."
     - org: "The Bantam Network, Trinity College"
       role: "Community Assistant"
       dates:
@@ -139,15 +139,26 @@ resume:
         - "The organization received the New and Innovative Program of the Year award for 2025-26."
 
 interests:
-  - name: "TODO_FILL_IN interest name"
-    description: "TODO_FILL_IN one or two sentences"
-  - name: "Community work in Belfast"
-    description: "On the Active Communities Network youth committee (2022 to 2024) I helped run cross-community campaigns and co-created a televised public art mural on a West Belfast peace wall."
+  - name: "Mentoring and community programmes"
+    description: "I grew up in youth programmes, including a Belfast youth committee where I helped run cross-community campaigns and co-created a televised mural on a West Belfast peace wall, and I like growing into the leader or mentor on programmes I once took part in. Passing on the insider knowledge that would have helped me makes someone else's first time feel less daunting."
+  - name: "Gymnastics"
+    description: "I did gymnastics for eleven years, from age five to eighteen with a break between eleven and thirteen."
+  - name: "Travel"
+    description: "I enjoy travelling, and I have lived and studied in both the UK and the US."
 
 skills:
   - name: "Python"
     level: "shipped"
-    context: "All CPSC 415 labs and both team projects; modeling code in the LIGO research lab."
+    context: "All CPSC 415 projects, mostly written by an AI agent that I directed, reviewed, and tested; adapted research code in the LIGO lab."
+  - name: "JavaScript"
+    level: "shipped"
+    context: "Trinity coursework (CPSC 115, CPSC 215); this site's chat function and widget, written by the agent and reviewed and tested by me."
+  - name: "C#"
+    level: "shipped"
+    context: "GCSE Digital Technology coursework (CCEA): a console app for a school ski trip with login, validated registration, a quiz, and reports. Not used since."
+  - name: "SQL and database design"
+    level: "shipped"
+    context: "A-level Digital Technology coursework (CCEA): a music school database normalised to 3NF. I remember little of it now and would be a beginner again."
   - name: "pytest and tests-first development"
     level: "shipped"
     context: "Failing tests committed before code in every CPSC 415 lab and both team projects, including no-key tests with a scripted model."
@@ -168,20 +179,25 @@ skills:
     context: "Branches, reviewed pull requests, and tags in both team projects and this portfolio."
   - name: "Playwright browser checks"
     level: "shipped"
-    context: "Browser checks in FitLab and in this portfolio's voice page, including that no API key reaches the browser."
+    context: "Browser checks in FitLab and in this portfolio, including that no API key reaches the browser."
   - name: "GitHub Actions CI"
     level: "shipped"
     context: "Ran the FastFlightsMCP billed eval in CI on main."
-  - name: "TODO_FILL_IN JavaScript (where shipped?)"
-    level: "shipped"
-    context: "TODO_FILL_IN"
+  - name: "C"
+    level: "learning"
+    context: "Learned in Foundations of Programming Languages; using it now in CPSC 275 (Intro to Computer Systems)."
+  - name: "Assembly"
+    level: "learning"
+    context: "Learning now in CPSC 275 (Intro to Computer Systems)."
   - name: "Deploying a site with a serverless function"
     level: "learning"
     context: "Deploying this portfolio on Cloudflare Pages with the chatbot behind a small function that holds the key."
 
 not_yet:
-  - topic: "TODO_FILL_IN a skill or tool you have deliberately deprioritized"
-    why: "TODO_FILL_IN one real sentence (>=40 chars) on why this is not a priority right now."
+  - topic: "Cybersecurity engineering and ethical hacking"
+    why: "I first met it at 13 through CyberFirst, the UK National Cyber Security Centre's programme for young people: I competed in its 2019 girls' competition, took the Defenders course a year early, repeated it in 2021, and did Futures in 2022. An ethical hacker's stories about testing building security in disguise showed me security is as much about people as typing. I still apply it in practice, keeping API keys out of browsers and logs in every project, but I want to be a stronger general developer before specialising."
+  - topic: "Machine learning theory"
+    why: "In research I adapted and ran a TCN pipeline that my senior teammates built, without learning the theory behind it. I am putting AI integration and software engineering first, and will study machine learning properly when a project needs me to design a model rather than run one."
 
 contact:
   email: "nadia.bmaguire@icloud.com"

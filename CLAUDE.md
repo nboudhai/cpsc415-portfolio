@@ -3,7 +3,7 @@
 ## What this repository is
 My CPSC 415 portfolio: a single-page profile site with a chatbot that answers
 only from data/profile.yaml and refuses to fabricate. Current design: spec.md.
-Done so far: the profile schema and its validator (plan.md step 2).
+Done: profile, site, chat function, widget, deploy (https://nadia-bmaguire.pages.dev), and the adversarial eval (CHECKS.md). Remaining: styling, ANNOTATION.md, tag.
 
 ## Commands
 ```
@@ -14,6 +14,9 @@ Done so far: the profile schema and its validator (plan.md step 2).
 # lint      ruff check .
 # build     python scripts/build_site.py
 # run       npx wrangler pages dev dist
+# js test  node --test tests/
+# eval     $env:EVAL="1"; python -m eval.run_eval   (billed; needs key)
+# deploy   python scripts/build_site.py; npx wrangler pages deploy dist --project-name nadia-bmaguire --branch main
 ```
 
 ## Conventions
@@ -75,3 +78,7 @@ For an introductory lab, follow its explicitly assigned stages; the full chain b
   intent/tools.md first, then deleted it and admitted it; a second write was
   blocked by Claude Code's auto-mode classifier. The rule above was already in
   this file and in the prompt. Check git status after any "show me first" step.
+- 2026-12-13: The eval's word-list checks failed 8 correct answers worded
+  differently ("No, Nadia is not an expert in C" tripped "expert in C").
+  Record hand verdicts next to the checker; never tune checks to answers
+  already seen.

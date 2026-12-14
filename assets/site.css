@@ -369,15 +369,84 @@ section h3 {
 }
 
 /* ------------------------------------------------------------------
-   Interests
+   Interests — cards with a different geometric accent per card
    ------------------------------------------------------------------ */
 
 #interests ul {
-  padding-left: 1.25rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  gap: var(--space-md);
 }
 
-#interests li {
+#interests > ul > li {
+  position: relative;
+  background: var(--bg-card);
+  border-radius: var(--radius);
+  padding: var(--space-lg) var(--space-md) var(--space-md);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  overflow: hidden;
+}
+
+#interests > ul > li:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+}
+
+#interests > ul > li strong {
+  display: block;
+  font-size: var(--fs-h3);
+  font-weight: 600;
+  color: var(--text);
   margin-bottom: var(--space-xs);
+}
+
+/* Geometric accent — decorative ::after, behind the content. */
+#interests > ul > li::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: 0;
+}
+
+#interests > ul > li > strong {
+  position: relative;
+  z-index: 1;
+}
+
+/* Shape 1: corner triangle in the top-right, pointing down-left. */
+#interests > ul > li:nth-child(3n+1)::after {
+  top: 0;
+  right: 0;
+  width: 3rem;
+  height: 3rem;
+  background: var(--accent-1);
+  clip-path: polygon(100% 0, 100% 100%, 0 0);
+}
+
+/* Shape 2: inset outline, like a second frame inside the card. */
+#interests > ul > li:nth-child(3n+2)::after {
+  top: 0.6rem;
+  left: 0.6rem;
+  right: 0.6rem;
+  bottom: 0.6rem;
+  border: 2px solid var(--accent-text-2);
+  border-radius: var(--radius-sm);
+  opacity: 0.5;
+}
+
+/* Shape 3: circle partly behind the card, peeking from the top-right. */
+#interests > ul > li:nth-child(3n+3)::after {
+  top: -3rem;
+  right: -3rem;
+  width: 7rem;
+  height: 7rem;
+  border-radius: 50%;
+  background: var(--accent-gradient);
+  opacity: 0.22;
 }
 
 /* ------------------------------------------------------------------

@@ -335,7 +335,7 @@ section h3 {
 }
 
 /* ------------------------------------------------------------------
-   Resume — structured lists with a custom gradient dash marker
+   Resume — structured lists; dash on top-level items, chevron on nested
    ------------------------------------------------------------------ */
 
 #resume h3 {
@@ -348,13 +348,20 @@ section h3 {
   margin: var(--space-xs) 0 var(--space-md) 0;
 }
 
-#resume li {
+/* All li need position: relative so ::before can hang off the left. */
+#resume li,
+#research li {
   position: relative;
-  padding-left: calc(10px + 0.6rem);
-  margin-bottom: var(--space-xs);
 }
 
-#resume li::before {
+/* Top-level items in both sections: gradient dash marker. */
+#resume > ul > li,
+#research > ul > li {
+  padding-left: calc(10px + 0.6rem);
+}
+
+#resume > ul > li::before,
+#research > ul > li::before {
   content: "";
   position: absolute;
   left: 0;
@@ -363,6 +370,35 @@ section h3 {
   height: 2px;
   background: var(--accent-gradient);
   border-radius: 1px;
+}
+
+/* Nested items (resume experience bullets, any future research nested list):
+   chevron instead of the dash. Color picks the accent-text variable so it
+   clears AA on the body bg in both modes (#c4b5fd on dark ≈ 9.8:1,
+   #6c2bd9 on light ≈ 6.4:1). */
+#resume > ul > li > ul > li,
+#research > ul > li > ul > li {
+  padding-left: calc(0.6em + 0.5rem);
+}
+
+#resume > ul > li > ul > li::before,
+#research > ul > li > ul > li::before {
+  content: "›";
+  position: absolute;
+  left: 0;
+  top: 0;
+  line-height: 1.6;
+  color: var(--accent-text-2);
+  font-weight: 600;
+}
+
+/* Per-section spacing, preserved from the previous pass. */
+#resume > ul > li {
+  margin-bottom: var(--space-xs);
+}
+
+#research > ul > li {
+  margin-bottom: var(--space-md);
 }
 
 #resume li > ul {
@@ -372,29 +408,12 @@ section h3 {
 }
 
 /* ------------------------------------------------------------------
-   Research — same custom marker
+   Research
    ------------------------------------------------------------------ */
 
 #research ul {
   list-style: none;
   padding-left: 0;
-}
-
-#research li {
-  position: relative;
-  padding-left: calc(10px + 0.6rem);
-  margin-bottom: var(--space-md);
-}
-
-#research li::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0.7em;
-  width: 10px;
-  height: 2px;
-  background: var(--accent-gradient);
-  border-radius: 1px;
 }
 
 /* ------------------------------------------------------------------

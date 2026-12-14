@@ -15,4 +15,5 @@
 * \[ ] A better eval checker (or a model judge) instead of word lists.
 * \[ ] Voice and tool paths still use the Sam Rivera stand-in profile (out of scope for portfolio-final).
 * \[ ] voice/test\_browser.py: fail fast on #error instead of waiting 120 s.
+* \[ ] tests/test\_browser.py may read the greeting bubble as the answer; make it wait for the bot bubble after the visitor's message.
 

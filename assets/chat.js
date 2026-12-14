@@ -14,6 +14,18 @@
 //   * The transcript is an aria-live="polite" region so screen readers
 //     announce each answer as it appears; errors use role="alert" so
 //     they interrupt.
+//   * The input carries a placeholder so visitors know what to ask.
+//   * On init, a one-line greeting bubble appears at the top of the
+//     transcript. It is display-only — not POSTed to /api/chat, not
+//     added to the ``messages`` array. Its class is ``chat-greeting``
+//     (not ``chat-assistant``) so it doesn't collide with the browser
+//     test's answer selector.
+//   * A drag-to-resize grip (#chat-grip) sits in the panel's top-left
+//     corner. Pointer events (mouse and touch) drag the panel up and
+//     left to grow, down and right to shrink. Arrow keys do the same
+//     when the grip is focused (16 px per press, 64 px with Shift).
+//     The grip is optional — if the markup doesn't include one, the
+//     rest of the widget still works.
 
 (function () {
   "use strict";
@@ -21,6 +33,47 @@
   var SAFETY_TIMEOUT_MS = 30000;
   var ERROR_GENERIC = "Chat is unavailable right now. Please try again.";
   var ERROR_TIMEOUT = "Chat timed out. Please try again.";
+  var PLACEHOLDER = "Ask about Nadia's projects, skills, or experience…";
+  var GREETING =
+    "Hi! I answer questions about Nadia using only her profile. " +
+    "Try asking what she built in FitLab, or what she's learning now.";
+
+  // Resize bounds. Min in rem so it scales with the document's root
+  // font size; max in viewport units so it stays inside the window.
+  var MIN_W_REM = 18;
+  var MIN_H_REM = 20;
+  var MAX_W_VW = 90;
+  var MAX_H_VH = 85;
+  var KEY_STEP_PX = 16;
+  var KEY_STEP_SHIFT_PX = 64;
+
+  function clamp(value, min, max) {
+    if (value < min) return min;
+    if (value > max) return max;
+    return value;
+  }
+
+  function remToPx(rem) {
+    var rootStyle = getComputedStyle(document.documentElement);
+    var fontSize = parseFloat(rootStyle.fontSize) || 16;
+    return rem * fontSize;
+  }
+
+  function minWidthPx() {
+    return remToPx(MIN_W_REM);
+  }
+
+  function minHeightPx() {
+    return remToPx(MIN_H_REM);
+  }
+
+  function maxWidthPx() {
+    return window.innerWidth * (MAX_W_VW / 100);
+  }
+
+  function maxHeightPx() {
+    return window.innerHeight * (MAX_H_VH / 100);
+  }
 
   function init() {
     var root = document.getElementById("chat");
@@ -32,6 +85,114 @@
     var transcript = root.querySelector("#chat-transcript");
     var errorEl = root.querySelector("#chat-error");
     if (!form || !input || !sendButton || !transcript || !errorEl) return;
+
+    if (input.placeholder !== PLACEHOLDER) {
+      input.setAttribute("placeholder", PLACEHOLDER);
+    }
+
+    var greeting = document.createElement("div");
+    greeting.className = "chat-greeting";
+    greeting.textContent = GREETING;
+    transcript.appendChild(greeting);
+
+    // Drag-to-resize grip (optional — like the toggle was).
+    var grip = root.querySelector("#chat-grip");
+    if (grip) {
+      var dragging = false;
+      var startX = 0;
+      var startY = 0;
+      var startW = 0;
+      var startH = 0;
+
+      // Set the panel to a clamped size, in pixels. Width and height
+      // are written to inline style so the panel follows the cursor
+      // exactly during drag (the CSS ``transition`` is disabled while
+      // a drag is in flight and re-enabled on release).
+      function applySize(width, height) {
+        var w = clamp(width, minWidthPx(), maxWidthPx());
+        var h = clamp(height, minHeightPx(), maxHeightPx());
+        root.style.width = w + "px";
+        root.style.height = h + "px";
+      }
+
+      function onPointerDown(e) {
+        // Only primary button or touch / pen.
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+        dragging = true;
+        startX = e.clientX;
+        startY = e.clientY;
+        startW = root.offsetWidth;
+        startH = root.offsetHeight;
+        // Disable transitions while dragging so the panel tracks the
+        // cursor in real time. Re-enabled on pointerup.
+        root.style.transition = "none";
+        try {
+          grip.setPointerCapture(e.pointerId);
+        } catch (_) {
+          /* some browsers reject the capture; events still fire. */
+        }
+        e.preventDefault();
+      }
+
+      function onPointerMove(e) {
+        if (!dragging) return;
+        var dx = e.clientX - startX;
+        var dy = e.clientY - startY;
+        // Panel is anchored bottom-right, so a leftward / upward drag
+        // of the grip makes it wider / taller.
+        applySize(startW - dx, startH - dy);
+      }
+
+      function onPointerEnd(e) {
+        if (!dragging) return;
+        dragging = false;
+        try {
+          if (grip.hasPointerCapture && grip.hasPointerCapture(e.pointerId)) {
+            grip.releasePointerCapture(e.pointerId);
+          }
+        } catch (_) {
+          /* nothing to release. */
+        }
+        // Restore the CSS transition so keyboard arrow presses animate.
+        root.style.transition = "";
+      }
+
+      function onKeyDown(e) {
+        var step = e.shiftKey ? KEY_STEP_SHIFT_PX : KEY_STEP_PX;
+        var dx = 0;
+        var dy = 0;
+        switch (e.key) {
+          case "ArrowLeft":
+            dx = -step;
+            break;
+          case "ArrowRight":
+            dx = step;
+            break;
+          case "ArrowUp":
+            dy = -step;
+            break;
+          case "ArrowDown":
+            dy = step;
+            break;
+          default:
+            return;
+        }
+        e.preventDefault();
+        applySize(root.offsetWidth - dx, root.offsetHeight - dy);
+      }
+
+      grip.addEventListener("pointerdown", onPointerDown);
+      grip.addEventListener("pointermove", onPointerMove);
+      grip.addEventListener("pointerup", onPointerEnd);
+      grip.addEventListener("pointercancel", onPointerEnd);
+      grip.addEventListener("keydown", onKeyDown);
+
+      // Re-clamp on viewport resize: a panel sized to 90vw of a wider
+      // viewport would overflow a narrower one.
+      window.addEventListener("resize", function () {
+        applySize(root.offsetWidth, root.offsetHeight);
+      });
+    }
 
     var messages = [];
     var inFlight = false;

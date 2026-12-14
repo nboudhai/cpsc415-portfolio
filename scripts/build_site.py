@@ -97,19 +97,53 @@ def _render_html(profile: Profile, include_widget: bool = False) -> str:
     location = _esc(info.location)
     pronouns_block = f" ({_esc(info.pronouns)})" if info.pronouns else ""
 
+    # Header contact pills — email + LinkedIn + every extra link. Same
+    # .contact-pill styling is reused by the Contact section below.
+    pill_items = [
+        f'<a class="contact-pill" href="mailto:{_esc(profile.contact.email)}">{_esc(profile.contact.email)}</a>',
+        f'<a class="contact-pill" href="{_esc(str(profile.contact.linkedin))}">LinkedIn</a>',
+    ]
+    pill_items.extend(
+        f'<a class="contact-pill" href="{_esc(str(link.url))}">{_esc(link.label)}</a>'
+        for link in profile.contact.links
+    )
+    header_pills = (
+        f'  <div class="contact-pills">\n    {"".join(pill_items)}\n  </div>\n'
+    )
+
+    # Skills chips — every entry in profile.skills, level-modulated by class.
+    skill_items = "".join(
+        f'    <li><span class="skill {_esc(s.level)}">{_esc(s.name)}</span></li>\n'
+        for s in profile.skills
+    )
+    skills_block = (
+        f"  <h3>Skills</h3>\n"
+        f'  <ul class="skills-chips">\n{skill_items}  </ul>\n'
+        f'  <p class="skills-legend">\n'
+        f'    <span class="skill shipped">Shipped</span>\n'
+        f'    <span class="skill learning">Learning</span>\n'
+        f"    <span>— used in a shipped project vs. actively working on now</span>\n"
+        f"  </p>\n"
+    )
+
     sections: list[str] = []
 
-    # ABOUT
+    # ABOUT — long bio toggle sits directly under the short bio (above
+    # Skills). The two <span>s inside <summary> are swapped by CSS based
+    # on the <details open> state, so the same <details>/<summary>
+    # element reads "Read more about me ›" closed and "Show less ›"
+    # open without any JS.
     sections.append(
         f'<section id="about">\n'
         f"  <h2>About</h2>\n"
         f"  <p><strong>{name}</strong> — {tagline}</p>\n"
         f"  <p>{location}{pronouns_block}</p>\n"
         f"  <p>{_esc(profile.about.short_bio)}</p>\n"
-        f"  <details>\n"
-        f"    <summary>Long bio</summary>\n"
+        f'  <details>\n'
+        f'    <summary><span class="details-closed">Read more about me</span><span class="details-open">Show less</span></summary>\n'
         f"    <p>{_esc(profile.about.long_bio)}</p>\n"
         f"  </details>\n"
+        f"{skills_block}"
         f"</section>"
     )
 
@@ -200,9 +234,9 @@ def _render_html(profile: Profile, include_widget: bool = False) -> str:
         f"</section>"
     )
 
-    # INTERESTS
+    # INTERESTS — title and description are separate elements; no colon.
     interest_items = "".join(
-        f"<li><strong>{_esc(i.name)}</strong>: {_esc(i.description)}</li>"
+        f"<li><h3>{_esc(i.name)}</h3><p>{_esc(i.description)}</p></li>"
         for i in profile.interests
     ) or "<li>(none)</li>"
     sections.append(
@@ -214,14 +248,14 @@ def _render_html(profile: Profile, include_widget: bool = False) -> str:
 
     # CONTACT
     extra_links = " ".join(
-        f'<a href="{_esc(str(link.url))}">{_esc(link.label)}</a>'
+        f'<a class="contact-pill" href="{_esc(str(link.url))}">{_esc(link.label)}</a>'
         for link in profile.contact.links
     )
     sections.append(
         f'<section id="contact">\n'
         f"  <h2>Contact</h2>\n"
-        f'  <p><a href="mailto:{_esc(profile.contact.email)}">{_esc(profile.contact.email)}</a></p>\n'
-        f'  <p><a href="{_esc(str(profile.contact.linkedin))}">LinkedIn</a></p>\n'
+        f'  <p><a class="contact-pill" href="mailto:{_esc(profile.contact.email)}">{_esc(profile.contact.email)}</a></p>\n'
+        f'  <p><a class="contact-pill" href="{_esc(str(profile.contact.linkedin))}">LinkedIn</a></p>\n'
         + (f"  <p>{extra_links}</p>\n" if extra_links else "")
         + f"</section>"
     )
@@ -232,8 +266,25 @@ def _render_html(profile: Profile, include_widget: bool = False) -> str:
     extra_body = ""
     if include_widget:
         extra_head = '  <link rel="stylesheet" href="assets/site.css">\n'
+        # Chat panel — drag-to-resize grip in the top-left corner.
+        # The grip is role="button" + tabindex="0" so keyboard users can
+        # focus it and arrow-key resize; ``aria-label`` is the accessible
+        # name. ``touch-action: none`` (in the CSS) keeps the browser
+        # from scrolling the page on touch devices. The grip is the
+        # first DOM child but ``position: absolute`` so it doesn't take
+        # part in the panel's flex column.
         extra_body = (
             '  <div id="chat">\n'
+            '    <div id="chat-grip" role="button" tabindex="0" '
+            'aria-label="Resize chat">\n'
+            '      <svg viewBox="0 0 16 16" fill="none" '
+            'stroke="currentColor" stroke-width="1.5" stroke-linecap="round" '
+            'aria-hidden="true">'
+            '<line x1="3" y1="13" x2="13" y2="3"/>'
+            '<line x1="6" y1="13" x2="13" y2="6"/>'
+            '<line x1="9" y1="13" x2="13" y2="9"/>'
+            '</svg>\n'
+            '    </div>\n'
             '    <form id="chat-form">\n'
             '      <label for="chat-input">Ask me about Nadia</label>\n'
             '      <input id="chat-input" type="text" autocomplete="off" '
@@ -259,6 +310,7 @@ def _render_html(profile: Profile, include_widget: bool = False) -> str:
         "  <header>\n"
         f"    <h1>{name}</h1>\n"
         f"    <p>{tagline}</p>\n"
+        f"{header_pills}"
         "  </header>\n"
         f"{body}\n"
         f"{extra_body}\n"

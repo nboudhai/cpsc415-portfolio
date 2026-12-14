@@ -3,7 +3,7 @@
 ## What this repository is
 My CPSC 415 portfolio: a single-page profile site with a chatbot that answers
 only from data/profile.yaml and refuses to fabricate. Current design: spec.md.
-Done: profile, site, chat function, widget, deploy (https://nadia-bmaguire.pages.dev), and the adversarial eval (CHECKS.md). Remaining: styling, ANNOTATION.md, tag.
+Done: profile, site, chat function, widget, deploy (https://nadia-bmaguire.pages.dev), and the adversarial eval (CHECKS.md). Remaining: tag.
 
 ## Commands
 ```

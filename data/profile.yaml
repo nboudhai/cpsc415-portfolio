@@ -10,10 +10,29 @@ profile:
   pronouns: "she/her"
 
 about:
-  short_bio: "I am a Computer Science and Physics double major at Trinity College (expected May 2028), originally from Belfast, Northern Ireland. This semester I built AI-integrated applications in two team projects and a series of labs, and before that I worked on machine-learning noise prediction for LIGO in a physics research lab."
+  short_bio: "I'm a Computer Science and Physics student at Trinity College, by way of Belfast. I learn by building: this semester that meant AI-powered apps with two teams, each one tested, reviewed, and honest about what it can't do. Outside code, I'm usually mentoring first-years, running events that bring people together, or planning the next trip with my best friends."
   long_bio: "I am a double major in Computer Science and Physics at Trinity College in Hartford, Connecticut, expected to graduate in May 2028, with a 3.7 GPA and Faculty Honors in Fall 2024, Spring 2025, and Fall 2025. I grew up in Belfast, Northern Ireland. My software work so far is coursework and research, not industry: in CPSC 415 (AI Integration, Fall 2026) I built AI-integrated applications through an artifact chain of intent, spec, plan, tests, and reviewed pull requests, including two team projects (FitLab and FastFlightsMCP). In Spring 2026 I was a research assistant in Trinity's New Horizons Laboratory on a team working on machine-learning noise prediction for Advanced LIGO, where my part focused on the filter cavity. Outside of code, most of my work is with people: I am a Community Assistant, a First-Year Seminar Mentor, an International Student Mentor, a Sutton Trust Fulbright Team Leader, and president of a campus food pantry organization."
 
 projects:
+  - id: "fitlab"
+    title: "FitLab: outfit generation with a vision critique"
+    role: "Team member (team of three); I owned the critique checker, the weather feature, and remix"
+    dates:
+      start: "2026-09"
+      end: "2026-11"
+    links:
+      - label: "Repo"
+        url: "https://github.com/Gabbykoms/fitlab"
+    technologies:
+      - "Python"
+      - "OpenRouter (image generation and vision models)"
+      - "pytest"
+      - "Playwright"
+    what_is_this: "Team Project 1 for CPSC 415: a web app that generates an outfit image from a brief and then has a vision model critique the generated image. My parts were the critique checker (the model scores the outfit image; our code validates the JSON, recomputes the overall score itself, and decides whether to retry), the weather feature that feeds conditions into the brief, and remix, which regenerates a look with changes."
+    why_this_choice: "The critique checker follows the same rule as my receipt-reader lab: never trust the model's own arithmetic, so code recomputes the overall score from the parts and retries at most twice to cap the cost. I compared a cheaper and a stronger vision model on real outfit images from the app before choosing, instead of picking the stronger one by default."
+    what_breaks: "The model sometimes wraps its JSON in prose, which the checker has to reject or retry. A reasoning model can spend its whole token budget thinking and return nothing usable. Retries cost money, which is why they are capped. The weather feature failed on Windows until we added the tzdata package, because Python's zoneinfo has no time zone data there by default."
+    what_did_i_learn: "The agent wrote a reasoning setting into our spec that the API would silently ignore, and I caught it before it shipped; I learned to check configuration values against the provider's documentation rather than the agent's output. I also learned to review teammates' pull requests against a written review policy, and that tests passing against a stand-in server do not prove the real app works."
+
   - id: "fastflights-mcp"
     title: "FastFlightsMCP: an MCP server for flight search, with an agent"
     role: "Team member (team of three); I owned the agent loop, the search_airports tool, and the billed eval and CI"
@@ -34,25 +53,6 @@ projects:
     why_this_choice: "We wrote our own agent loop instead of using a framework so that every way a run can end (answer, step cap, cost cap) is a line of our code we can point to and test without a key. The eval checks the agent's trace, not just its final answer, because a model can guess a correct-looking answer without calling a tool, and only the trace shows that. One of the five eval tasks is an unknown place, where the right behavior is to not invent an airport."
     what_breaks: "The eval's checks can reject a right answer that is worded differently, and the same model can take a different path on the same task from run to run. The eval depends on the hosted server and on SearchApi credits, so a rate limit turns a run red for reasons that are not the model's. One search_airports bug was still open at submission, so the green CI run required 3 of 5 cases instead of 5, and we disclosed that in CHECKS.md."
     what_did_i_learn: "The agent that wrote our eval harness reused one server connection for every case, so four of five cases crashed with zero steps and looked like model failures; a harness an agent writes needs its own test. In CI, the only error was an unhelpful ExceptionGroup until I printed the cause inside it, which showed I had pasted the API key secret in truncated. A teammate's review also caught that the first search_airports version sent the SearchApi key as a URL parameter, which put it in the server logs. I learned to check where a secret travels, not only what a tool returns."
-
-  - id: "fitlab"
-    title: "FitLab: outfit generation with a vision critique"
-    role: "Team member (team of three); I owned the critique checker, the weather feature, and remix"
-    dates:
-      start: "2026-09"
-      end: "2026-11"
-    links:
-      - label: "Repo"
-        url: "https://github.com/Gabbykoms/fitlab"
-    technologies:
-      - "Python"
-      - "OpenRouter (image generation and vision models)"
-      - "pytest"
-      - "Playwright"
-    what_is_this: "Team Project 1 for CPSC 415: a web app that generates an outfit image from a brief and then has a vision model critique the generated image. My parts were the critique checker (the model scores the outfit image; our code validates the JSON, recomputes the overall score itself, and decides whether to retry), the weather feature that feeds conditions into the brief, and remix, which regenerates a look with changes."
-    why_this_choice: "The critique checker follows the same rule as my receipt-reader lab: never trust the model's own arithmetic, so code recomputes the overall score from the parts and retries at most twice to cap the cost. I compared a cheaper and a stronger vision model on real outfit images from the app before choosing, instead of picking the stronger one by default."
-    what_breaks: "The model sometimes wraps its JSON in prose, which the checker has to reject or retry. A reasoning model can spend its whole token budget thinking and return nothing usable. Retries cost money, which is why they are capped. The weather feature failed on Windows until we added the tzdata package, because Python's zoneinfo has no time zone data there by default."
-    what_did_i_learn: "The agent wrote a reasoning setting into our spec that the API would silently ignore, and I caught it before it shipped; I learned to check configuration values against the provider's documentation rather than the agent's output. I also learned to review teammates' pull requests against a written review policy, and that tests passing against a stand-in server do not prove the real app works."
 
 research:
   - id: "ligo-filter-cavity-noise"

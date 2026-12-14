@@ -20,6 +20,11 @@
 //     added to the ``messages`` array. Its class is ``chat-greeting``
 //     (not ``chat-assistant``) so it doesn't collide with the browser
 //     test's answer selector.
+//   * A header icon button (#chat-toggle) toggles the panel between a
+//     compact size and an expanded one (about 2x width, taller height).
+//     aria-pressed and aria-label flip on click; CSS does the rest.
+//     The button is optional — if it's missing, the rest of the widget
+//     still works.
 
 (function () {
   "use strict";
@@ -31,6 +36,8 @@
   var GREETING =
     "Hi! I answer questions about Nadia using only her profile. " +
     "Try asking what she built in FitLab, or what she's learning now.";
+  var LABEL_EXPAND = "Expand chat";
+  var LABEL_SHRINK = "Shrink chat";
 
   function init() {
     var root = document.getElementById("chat");
@@ -51,6 +58,20 @@
     greeting.className = "chat-greeting";
     greeting.textContent = GREETING;
     transcript.appendChild(greeting);
+
+    // Expand/shrink toggle. The button is optional; if the markup
+    // doesn't include one, the widget still works — just no toggle.
+    var toggle = root.querySelector("#chat-toggle");
+    if (toggle) {
+      toggle.addEventListener("click", function () {
+        var expanded = root.classList.toggle("chat-expanded");
+        toggle.setAttribute("aria-pressed", expanded ? "true" : "false");
+        toggle.setAttribute(
+          "aria-label",
+          expanded ? LABEL_SHRINK : LABEL_EXPAND
+        );
+      });
+    }
 
     var messages = [];
     var inFlight = false;

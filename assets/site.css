@@ -629,6 +629,79 @@ details > p {
   gap: var(--space-xs);
   z-index: 1000;
   font-size: var(--fs-sm);
+  /* Animate the expand/shrink toggle. The prefers-reduced-motion
+     blanket below zeroes transition-duration, so this collapses to
+     an instant change for users who opt out. */
+  transition: width 0.25s ease, max-height 0.25s ease;
+}
+
+/* Expanded panel — about 2x the default width (capped at 90vw) and
+   up to 80vh tall. On narrow screens the width is overridden to keep
+   the panel at full viewport width (see the media query below). */
+#chat.chat-expanded {
+  width: min(44rem, 90vw);
+  max-height: 80vh;
+}
+
+/* In expanded mode the transcript grows to fill the panel, and its
+   content scrolls inside. ``min-height: 0`` is required so the flex
+   child is allowed to shrink below its content size and the panel
+   stays bounded by max-height. */
+#chat.chat-expanded #chat-transcript {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+}
+
+/* Chat header — single row that holds the expand/shrink toggle. */
+.chat-header {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+/* Small icon button. Focus outline comes from the global
+   :focus-visible rule. */
+#chat-toggle {
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+#chat-toggle:hover,
+#chat-toggle:focus-visible {
+  color: var(--accent-text);
+  border-color: var(--accent-text);
+}
+
+#chat-toggle svg {
+  width: 1rem;
+  height: 1rem;
+  display: block;
+}
+
+/* Default (collapsed): show the expand icon. */
+#chat-toggle .icon-shrink {
+  display: none;
+}
+
+/* Expanded: hide the expand icon, show the shrink icon. */
+#chat-toggle[aria-pressed="true"] .icon-expand {
+  display: none;
+}
+
+#chat-toggle[aria-pressed="true"] .icon-shrink {
+  display: block;
 }
 
 #chat-form {
@@ -796,6 +869,11 @@ details > p {
   #chat {
     right: 0.5rem;
     bottom: 0.5rem;
+    width: calc(100vw - 1rem);
+  }
+  /* The panel is already full width on narrow screens, so expanding
+     only changes the height — width rule from above keeps holding. */
+  #chat.chat-expanded {
     width: calc(100vw - 1rem);
   }
 }

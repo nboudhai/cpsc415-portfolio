@@ -266,8 +266,34 @@ def _render_html(profile: Profile, include_widget: bool = False) -> str:
     extra_body = ""
     if include_widget:
         extra_head = '  <link rel="stylesheet" href="assets/site.css">\n'
+        # Chat panel header — expand/shrink toggle button (icon button,
+        # aria-pressed switches between the two states; the visible SVG
+        # is chosen by CSS so the label and the icon stay in sync). The
+        # button is type="button" and lives outside <form>, so it cannot
+        # submit the chat form by accident.
         extra_body = (
             '  <div id="chat">\n'
+            '    <div class="chat-header">\n'
+            '      <button id="chat-toggle" type="button" '
+            'aria-label="Expand chat" aria-pressed="false">\n'
+            '        <svg class="icon-expand" viewBox="0 0 24 24" '
+            'fill="none" stroke="currentColor" stroke-width="2" '
+            'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+            '<path d="M3 8V5a2 2 0 0 1 2-2h3"/>'
+            '<path d="M21 8V5a2 2 0 0 0-2-2h-3"/>'
+            '<path d="M3 16v3a2 2 0 0 0 2 2h3"/>'
+            '<path d="M21 16v3a2 2 0 0 1-2 2h-3"/>'
+            '</svg>\n'
+            '        <svg class="icon-shrink" viewBox="0 0 24 24" '
+            'fill="none" stroke="currentColor" stroke-width="2" '
+            'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+            '<path d="M8 3v3a2 2 0 0 1-2 2H3"/>'
+            '<path d="M21 8h-3a2 2 0 0 1-2-2V3"/>'
+            '<path d="M3 16h3a2 2 0 0 1 2 2v3"/>'
+            '<path d="M16 21v-3a2 2 0 0 1 2-2h3"/>'
+            '</svg>\n'
+            '      </button>\n'
+            '    </div>\n'
             '    <form id="chat-form">\n'
             '      <label for="chat-input">Ask me about Nadia</label>\n'
             '      <input id="chat-input" type="text" autocomplete="off" '

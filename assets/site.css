@@ -540,44 +540,72 @@ section h3 {
 }
 
 /* ------------------------------------------------------------------
-   Long bio details
+   Long bio toggle — text-style, no card chrome; sits in the text flow
+   directly under the short bio. Native <details>/<summary> so the
+   keyboard and screen-reader behaviour come for free; the focus
+   outline comes from the global :focus-visible rule.
    ------------------------------------------------------------------ */
 
 details {
-  margin-top: var(--space-sm);
-  background: var(--bg-elevated);
-  border-radius: var(--radius);
-  border: 1px solid var(--border);
+  margin: var(--space-xs) 0 var(--space-sm) 0;
 }
 
 details summary {
-  padding: var(--space-sm) var(--space-md);
+  display: inline-block;
   cursor: pointer;
-  font-weight: 600;
-  color: var(--text);
-  border-radius: var(--radius);
   list-style: none;
+  color: var(--accent-text);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  padding: var(--space-2xs) 0;
+  border-radius: var(--radius-sm);
+  transition: color 0.2s ease;
 }
 
 details summary::-webkit-details-marker {
   display: none;
 }
 
-details summary::after {
-  content: "+";
-  float: right;
-  font-weight: 400;
-  color: var(--text-dim);
+details summary::marker {
+  content: "";
+}
+
+/* Small chevron that rotates 90° when the panel opens. */
+details summary::before {
+  content: "\203A"; /* › */
+  display: inline-block;
+  margin-right: 0.4em;
+  font-weight: 600;
+  color: var(--accent-text);
   transition: transform 0.2s ease;
 }
 
-details[open] summary::after {
-  content: "\2212"; /* minus */
+details[open] summary::before {
+  transform: rotate(90deg);
+}
+
+/* Swap "Read more about me" ↔ "Show less" via two spans; CSS shows
+   only the one that matches the open state. */
+details summary .details-open {
+  display: none;
+}
+
+details[open] summary .details-closed {
+  display: none;
+}
+
+details[open] summary .details-open {
+  display: inline;
+}
+
+details summary:hover,
+details summary:focus-visible {
+  color: var(--accent-text-hover);
 }
 
 details > p {
-  padding: 0 var(--space-md) var(--space-md);
-  margin: 0;
+  padding: 0;
+  margin: var(--space-xs) 0 0 0;
   color: var(--text-muted);
 }
 
@@ -637,6 +665,15 @@ details > p {
 #chat-input:focus {
   outline: none;
   border-color: var(--accent-1);
+}
+
+/* Placeholder meets AA in both modes. --text-muted is #b4b4c0 on dark
+   (~7.6:1 on --bg-input #1a1f3a) and #4a4e6a on light (~6.9:1 on
+   --bg-input #f3f3f7). The explicit opacity resets Firefox's default
+   placeholder dimming, which would push it under AA. */
+#chat-input::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
 }
 
 /* Gradient round button. */
@@ -700,6 +737,25 @@ details > p {
 .chat-assistant {
   background: var(--bg-input);
   color: var(--text);
+  align-self: flex-start;
+  border-bottom-left-radius: 0.3rem;
+}
+
+/* Display-only greeting — same shape as a bot bubble, but italic and
+   muted so a visitor can tell it is not a reply from the model. It is
+   intentionally NOT ``chat-assistant`` so the browser test's answer
+   selector (#chat-transcript .chat-assistant) keeps matching only
+   real answer bubbles. */
+.chat-greeting {
+  margin: 0;
+  padding: 0.55rem 0.85rem;
+  border-radius: var(--radius);
+  word-wrap: break-word;
+  line-height: 1.45;
+  max-width: 85%;
+  background: var(--bg-input);
+  color: var(--text-muted);
+  font-style: italic;
   align-self: flex-start;
   border-bottom-left-radius: 0.3rem;
 }

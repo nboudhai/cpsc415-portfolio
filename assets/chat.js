@@ -14,6 +14,12 @@
 //   * The transcript is an aria-live="polite" region so screen readers
 //     announce each answer as it appears; errors use role="alert" so
 //     they interrupt.
+//   * The input carries a placeholder so visitors know what to ask.
+//   * On init, a one-line greeting bubble appears at the top of the
+//     transcript. It is display-only — not POSTed to /api/chat, not
+//     added to the ``messages`` array. Its class is ``chat-greeting``
+//     (not ``chat-assistant``) so it doesn't collide with the browser
+//     test's answer selector.
 
 (function () {
   "use strict";
@@ -21,6 +27,10 @@
   var SAFETY_TIMEOUT_MS = 30000;
   var ERROR_GENERIC = "Chat is unavailable right now. Please try again.";
   var ERROR_TIMEOUT = "Chat timed out. Please try again.";
+  var PLACEHOLDER = "Ask about Nadia's projects, skills, or experience…";
+  var GREETING =
+    "Hi! I answer questions about Nadia using only her profile. " +
+    "Try asking what she built in FitLab, or what she's learning now.";
 
   function init() {
     var root = document.getElementById("chat");
@@ -32,6 +42,15 @@
     var transcript = root.querySelector("#chat-transcript");
     var errorEl = root.querySelector("#chat-error");
     if (!form || !input || !sendButton || !transcript || !errorEl) return;
+
+    if (input.placeholder !== PLACEHOLDER) {
+      input.setAttribute("placeholder", PLACEHOLDER);
+    }
+
+    var greeting = document.createElement("div");
+    greeting.className = "chat-greeting";
+    greeting.textContent = GREETING;
+    transcript.appendChild(greeting);
 
     var messages = [];
     var inFlight = false;

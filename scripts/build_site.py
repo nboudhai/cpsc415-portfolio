@@ -128,18 +128,22 @@ def _render_html(profile: Profile, include_widget: bool = False) -> str:
 
     sections: list[str] = []
 
-    # ABOUT
+    # ABOUT — long bio toggle sits directly under the short bio (above
+    # Skills). The two <span>s inside <summary> are swapped by CSS based
+    # on the <details open> state, so the same <details>/<summary>
+    # element reads "Read more about me ›" closed and "Show less ›"
+    # open without any JS.
     sections.append(
         f'<section id="about">\n'
         f"  <h2>About</h2>\n"
         f"  <p><strong>{name}</strong> — {tagline}</p>\n"
         f"  <p>{location}{pronouns_block}</p>\n"
         f"  <p>{_esc(profile.about.short_bio)}</p>\n"
-        f"{skills_block}"
-        f"  <details>\n"
-        f"    <summary>Long bio</summary>\n"
+        f'  <details>\n'
+        f'    <summary><span class="details-closed">Read more about me</span><span class="details-open">Show less</span></summary>\n'
         f"    <p>{_esc(profile.about.long_bio)}</p>\n"
         f"  </details>\n"
+        f"{skills_block}"
         f"</section>"
     )
 

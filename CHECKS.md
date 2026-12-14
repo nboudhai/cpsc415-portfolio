@@ -85,3 +85,12 @@ test; a better checker (or a model judge) is future work.
 Model decision: Haiku stays the default. minimax costs about 7x less per
 question, but an empty reply in a live demo is worse than about half a
 cent per question. Run 2 cost about $0.08 on Haiku and $0.01 on minimax.
+
+## Known gaps at portfolio-final
+- Only PR #3 (site) had a REVIEW.md review; the eval (#6) and styling (#9)
+  PRs were merged without one under deadline.
+- The styling pass (greeting bubble, resize grip, markup changes) was not
+  tests-first and has no dedicated tests; the existing suites pass, and the
+  live browser check and a hand check pass. spec.md does not yet describe
+  the greeting or the resize grip.
+- tests/test_browser.py may read the greeting bubble as the answer (TODO).

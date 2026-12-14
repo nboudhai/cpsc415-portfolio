@@ -335,7 +335,7 @@ section h3 {
 }
 
 /* ------------------------------------------------------------------
-   Resume — structured lists
+   Resume — structured lists with a custom gradient dash marker
    ------------------------------------------------------------------ */
 
 #resume h3 {
@@ -343,29 +343,58 @@ section h3 {
 }
 
 #resume ul {
-  padding-left: 1.25rem;
+  list-style: none;
+  padding-left: 0;
   margin: var(--space-xs) 0 var(--space-md) 0;
 }
 
 #resume li {
+  position: relative;
+  padding-left: calc(10px + 0.6rem);
   margin-bottom: var(--space-xs);
 }
 
-#resume li ul {
+#resume li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.7em;
+  width: 10px;
+  height: 2px;
+  background: var(--accent-gradient);
+  border-radius: 1px;
+}
+
+#resume li > ul {
   margin-top: var(--space-xs);
   margin-bottom: 0;
+  padding-left: 1rem;
 }
 
 /* ------------------------------------------------------------------
-   Research
+   Research — same custom marker
    ------------------------------------------------------------------ */
 
 #research ul {
-  padding-left: 1.25rem;
+  list-style: none;
+  padding-left: 0;
 }
 
 #research li {
+  position: relative;
+  padding-left: calc(10px + 0.6rem);
   margin-bottom: var(--space-md);
+}
+
+#research li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.7em;
+  width: 10px;
+  height: 2px;
+  background: var(--accent-gradient);
+  border-radius: 1px;
 }
 
 /* ------------------------------------------------------------------
@@ -396,12 +425,21 @@ section h3 {
   box-shadow: var(--shadow-md);
 }
 
-#interests > ul > li strong {
+#interests > ul > li h3 {
+  position: relative;
+  z-index: 1;
   display: block;
   font-size: var(--fs-h3);
   font-weight: 600;
   color: var(--text);
-  margin-bottom: var(--space-xs);
+  margin: 0 0 var(--space-xs) 0;
+}
+
+#interests > ul > li p {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  color: var(--text-muted);
 }
 
 /* Geometric accent — decorative ::after, behind the content. */
@@ -410,11 +448,6 @@ section h3 {
   position: absolute;
   pointer-events: none;
   z-index: 0;
-}
-
-#interests > ul > li > strong {
-  position: relative;
-  z-index: 1;
 }
 
 /* Shape 1: corner triangle in the top-right, pointing down-left. */
@@ -427,15 +460,15 @@ section h3 {
   clip-path: polygon(100% 0, 100% 100%, 0 0);
 }
 
-/* Shape 2: inset outline, like a second frame inside the card. */
+/* Shape 2: soft gradient blob peeking from the bottom-left corner. */
 #interests > ul > li:nth-child(3n+2)::after {
-  top: 0.6rem;
-  left: 0.6rem;
-  right: 0.6rem;
-  bottom: 0.6rem;
-  border: 2px solid var(--accent-text-2);
-  border-radius: var(--radius-sm);
-  opacity: 0.5;
+  bottom: -3rem;
+  left: -3rem;
+  width: 7rem;
+  height: 7rem;
+  border-radius: 50%;
+  background: var(--accent-gradient);
+  opacity: 0.22;
 }
 
 /* Shape 3: circle partly behind the card, peeking from the top-right. */

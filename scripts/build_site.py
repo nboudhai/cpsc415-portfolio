@@ -230,9 +230,9 @@ def _render_html(profile: Profile, include_widget: bool = False) -> str:
         f"</section>"
     )
 
-    # INTERESTS
+    # INTERESTS — title and description are separate elements; no colon.
     interest_items = "".join(
-        f"<li><strong>{_esc(i.name)}</strong>: {_esc(i.description)}</li>"
+        f"<li><h3>{_esc(i.name)}</h3><p>{_esc(i.description)}</p></li>"
         for i in profile.interests
     ) or "<li>(none)</li>"
     sections.append(

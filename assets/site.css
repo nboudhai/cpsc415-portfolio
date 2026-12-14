@@ -635,22 +635,33 @@ details > p {
   transition: width 0.25s ease, max-height 0.25s ease;
 }
 
-/* Expanded panel — about 2x the default width (capped at 90vw) and
-   up to 80vh tall. On narrow screens the width is overridden to keep
-   the panel at full viewport width (see the media query below). */
+/* Expanded panel — narrower than 2x (the previous 44rem felt too
+   wide) but taller: the panel itself caps at min(80vh, 720px) so the
+   transcript has real room. On narrow screens the width is overridden
+   to keep the panel at full viewport width (see the media query
+   below); the height cap still applies. */
 #chat.chat-expanded {
-  width: min(44rem, 90vw);
-  max-height: 80vh;
+  width: min(40rem, 90vw);
+  max-height: min(80vh, 720px);
 }
 
-/* In expanded mode the transcript grows to fill the panel, and its
-   content scrolls inside. ``min-height: 0`` is required so the flex
-   child is allowed to shrink below its content size and the panel
-   stays bounded by max-height. */
-#chat.chat-expanded #chat-transcript {
-  flex: 1 1 auto;
-  min-height: 0;
-  max-height: none;
+/* Pin the input row at the bottom of the panel. The DOM order stays
+   header → form → transcript → error so screen readers still
+   encounter the form's label at its source position; only the visual
+   layout is reordered through CSS ``order``. The transcript sits
+   between header and form, and ``flex: 1`` on it (set on
+   #chat-transcript below) lets it grow to fill the remaining space
+   while still bounding the panel. */
+#chat-transcript {
+  order: 2;
+}
+
+#chat-error {
+  order: 3;
+}
+
+#chat-form {
+  order: 4;
 }
 
 /* Chat header — single row that holds the expand/shrink toggle. */
@@ -658,6 +669,7 @@ details > p {
   display: flex;
   justify-content: flex-end;
   align-items: center;
+  order: 1;
 }
 
 /* Small icon button. Focus outline comes from the global
@@ -778,8 +790,15 @@ details > p {
   cursor: not-allowed;
 }
 
+/* Transcript grows to fill the panel's flex column. No fixed
+   max-height: the panel's max-height (70vh collapsed, min(80vh, 720px)
+   expanded) is the bound. ``min-height: 0`` lets the flex child
+   shrink below its content size so it scrolls instead of pushing the
+   panel past its max-height. ``overflow-y: auto`` keeps the content
+   scrolling inside the transcript. */
 #chat-transcript {
-  max-height: 14rem;
+  flex: 1 1 auto;
+  min-height: 0;
   overflow-y: auto;
   padding: var(--space-xs) 0;
   display: flex;

@@ -1,127 +1,624 @@
 /* Page chrome + chat widget styling.
+ *
+ * Dark mode default; light mode via prefers-color-scheme.
+ * One bold violet→coral accent gradient, used sparingly: the name,
+ * section heading underlines, project card top borders, link hover,
+ * the shipped-skill chip, the chat user bubble, the chat send button.
+ * System font stack; no external fonts or images; no preprocessor.
+ *
+ * The chat widget still works without this file — it just isn't
+ * pinned bottom-right or styled.
+ */
 
-   Hand-written, no preprocessor. Keeps the page small: the body content
-   stacks normally, the widget is pinned to the bottom-right, and the
-   transcript scrolls inside its bounded box. The widget still works
-   without this file — it just isn't pinned bottom-right.
-*/
+:root {
+  /* Dark palette (default) */
+  --bg: #0b0d1a;
+  --bg-elevated: #14172a;
+  --bg-card: #161a30;
+  --bg-input: #1a1f3a;
+  --text: #f5f5f7;
+  --text-muted: #b4b4c0;
+  --text-dim: #7a7a8e;
+  --border: #2a2e4a;
+  --border-strong: #3a3f5e;
+
+  /* Accent — text fills and decorative gradients.
+     Coral stop passes AA for large text on the dark bg. */
+  --accent-1: #7c3aed;
+  --accent-2: #ff5a5f;
+  --accent-gradient: linear-gradient(135deg, #7c3aed, #ff5a5f);
+
+  /* Accent — solid fills where small white text sits on the gradient.
+     Both stops clear AA (4.5:1) for white text. */
+  --accent-gradient-solid: linear-gradient(135deg, #6d28d9, #dc2626);
+
+  /* Accent text colors — clear AA on the body bg in each mode. */
+  --accent-text: #c5b3ff;
+  --accent-text-hover: #ff8a8f;
+  --accent-text-2: #c4b5fd;
+
+  /* Geometry */
+  --radius-sm: 0.5rem;
+  --radius: 0.875rem;
+  --radius-lg: 1.25rem;
+  --radius-pill: 999px;
+
+  /* Spacing */
+  --space-2xs: 0.25rem;
+  --space-xs: 0.5rem;
+  --space-sm: 0.75rem;
+  --space-md: 1rem;
+  --space-lg: 1.75rem;
+  --space-xl: 2.5rem;
+  --space-2xl: 4rem;
+
+  /* Type scale */
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    Helvetica, Arial, sans-serif;
+  --fs-name: clamp(2.25rem, 5vw + 1rem, 3.75rem);
+  --fs-h2: clamp(1.5rem, 1vw + 1.25rem, 1.875rem);
+  --fs-h3: 1.125rem;
+  --fs-body: 1rem;
+  --fs-sm: 0.875rem;
+
+  /* Shadow */
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.5);
+
+  /* Layout */
+  --max-width: 64rem;
+}
+
+/* Light mode via OS preference. Same accents; contrast re-balanced. */
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #fafafb;
+    --bg-elevated: #ffffff;
+    --bg-card: #ffffff;
+    --bg-input: #f3f3f7;
+    --text: #14172a;
+    --text-muted: #4a4e6a;
+    --text-dim: #6e7287;
+    --border: #e0e2ec;
+    --border-strong: #c8cad8;
+    --accent-text: #6c2bd9;
+    --accent-text-hover: #d44a4f;
+    --accent-text-2: #6c2bd9;
+    --shadow-sm: 0 2px 8px rgba(11, 13, 26, 0.06);
+    --shadow-md: 0 8px 24px rgba(11, 13, 26, 0.10);
+    --shadow-lg: 0 16px 40px rgba(11, 13, 26, 0.14);
+  }
+}
+
+/* ------------------------------------------------------------------
+   Reset + base typography
+   ------------------------------------------------------------------ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-    Helvetica, Arial, sans-serif;
-  line-height: 1.5;
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  line-height: 1.6;
+  color: var(--text);
+  background: var(--bg);
   margin: 0 auto;
-  max-width: 50rem;
-  padding: 1rem;
+  max-width: var(--max-width);
+  padding: var(--space-lg) var(--space-md) var(--space-2xl);
+}
+
+h1, h2, h3 {
+  line-height: 1.2;
+  margin: 0 0 var(--space-sm) 0;
+  color: var(--text);
+}
+
+p {
+  margin: 0 0 var(--space-sm) 0;
+}
+
+a {
+  color: var(--accent-text);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+a:hover,
+a:focus-visible {
+  color: var(--accent-text-hover);
+  text-decoration: underline;
+}
+
+strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+em {
+  color: var(--text-muted);
+}
+
+/* Visible focus outline — keyboard nav. */
+:focus-visible {
+  outline: 3px solid var(--accent-1);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* ------------------------------------------------------------------
+   Header — name with gradient text fill, tagline, contact pills
+   ------------------------------------------------------------------ */
+
+header {
+  margin-bottom: var(--space-2xl);
 }
 
 header h1 {
-  margin: 0 0 0.25rem 0;
+  font-size: var(--fs-name);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin: 0 0 var(--space-xs) 0;
+  background: var(--accent-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
 }
 
-header p {
-  margin: 0 0 1.5rem 0;
-  color: #555;
+header > p {
+  font-size: 1.125rem;
+  color: var(--text-muted);
+  margin: 0 0 var(--space-md) 0;
 }
+
+/* ------------------------------------------------------------------
+   Section headings — gradient underline
+   ------------------------------------------------------------------ */
 
 section {
-  margin: 2rem 0;
+  margin: var(--space-xl) 0;
 }
 
 section h2 {
-  margin: 0 0 0.5rem 0;
-  border-bottom: 1px solid #ccc;
-  padding-bottom: 0.25rem;
+  font-size: var(--fs-h2);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin: 0 0 var(--space-md) 0;
+  padding-bottom: var(--space-xs);
+  position: relative;
+  display: inline-block;
+}
+
+section h2::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 3px;
+  background: var(--accent-gradient);
+  border-radius: var(--radius-pill);
 }
 
 section h3 {
-  margin: 1rem 0 0.25rem 0;
+  font-size: var(--fs-h3);
+  font-weight: 600;
+  margin: var(--space-md) 0 var(--space-2xs) 0;
 }
 
-dl {
-  margin: 0.5rem 0 1rem 0;
+/* ------------------------------------------------------------------
+   Projects — responsive grid of cards with gradient top border
+   ------------------------------------------------------------------ */
+
+#projects ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  gap: var(--space-md);
 }
 
-dt {
-  font-weight: bold;
-  margin-top: 0.5rem;
+#projects > ul > li {
+  position: relative;
+  background: var(--bg-card);
+  border-radius: var(--radius);
+  padding: calc(var(--space-lg) + 3px) var(--space-md) var(--space-md);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  overflow: hidden;
 }
 
-dd {
-  margin: 0 0 0.5rem 0;
+#projects > ul > li::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--accent-gradient);
 }
 
-ul {
+#projects > ul > li:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+}
+
+#projects h3 {
+  margin: 0 0 var(--space-xs) 0;
+}
+
+#projects p {
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  margin: 0 0 var(--space-xs) 0;
+}
+
+/* Reflection fields — clearly labeled blocks */
+#projects dl {
+  margin: var(--space-md) 0 0 0;
+  display: grid;
+  gap: var(--space-sm);
+}
+
+#projects dt {
+  font-weight: 600;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin: 0;
+}
+
+#projects dd {
+  margin: 0;
+  color: var(--text);
+}
+
+/* ------------------------------------------------------------------
+   Skills chips — shipped filled, learning outlined, with legend
+   ------------------------------------------------------------------ */
+
+.skills-chips {
+  list-style: none;
+  padding: 0;
+  margin: var(--space-sm) 0 var(--space-md) 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.skills-chips li {
+  margin: 0;
+}
+
+.skill {
+  display: inline-block;
+  padding: 0.3rem 0.75rem;
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  line-height: 1.4;
+  transition: transform 0.15s ease;
+}
+
+.skill.shipped {
+  background: var(--accent-gradient-solid);
+  color: #fff;
+}
+
+.skill.learning {
+  background: transparent;
+  color: var(--accent-text-2);
+  border: 2px solid var(--accent-text-2);
+  /* Compensate for the border so shipped and learning are the same size. */
+  padding: calc(0.3rem - 2px) calc(0.75rem - 2px);
+}
+
+.skills-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  align-items: center;
+  margin: 0 0 var(--space-md) 0;
+  color: var(--text-dim);
+  font-size: var(--fs-sm);
+}
+
+/* ------------------------------------------------------------------
+   Resume — structured lists
+   ------------------------------------------------------------------ */
+
+#resume h3 {
+  margin-top: var(--space-lg);
+}
+
+#resume ul {
+  padding-left: 1.25rem;
+  margin: var(--space-xs) 0 var(--space-md) 0;
+}
+
+#resume li {
+  margin-bottom: var(--space-xs);
+}
+
+#resume li ul {
+  margin-top: var(--space-xs);
+  margin-bottom: 0;
+}
+
+/* ------------------------------------------------------------------
+   Research
+   ------------------------------------------------------------------ */
+
+#research ul {
   padding-left: 1.25rem;
 }
 
-/* Chat widget — bottom-right, bounded transcript. */
+#research li {
+  margin-bottom: var(--space-md);
+}
+
+/* ------------------------------------------------------------------
+   Interests
+   ------------------------------------------------------------------ */
+
+#interests ul {
+  padding-left: 1.25rem;
+}
+
+#interests li {
+  margin-bottom: var(--space-xs);
+}
+
+/* ------------------------------------------------------------------
+   Contact — pill buttons (used in header and Contact section)
+   ------------------------------------------------------------------ */
+
+#contact p {
+  margin: 0 0 var(--space-sm) 0;
+}
+
+.contact-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin: 0 0 var(--space-md) 0;
+}
+
+.contact-pill {
+  display: inline-block;
+  padding: 0.55rem 1.1rem;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text);
+  border: 2px solid var(--border-strong);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  text-decoration: none;
+  transition: background 0.2s ease, color 0.2s ease,
+    border-color 0.2s ease, transform 0.15s ease;
+}
+
+.contact-pill:hover,
+.contact-pill:focus-visible {
+  background: var(--accent-gradient-solid);
+  color: #fff;
+  border-color: transparent;
+  text-decoration: none;
+  transform: translateY(-1px);
+}
+
+/* ------------------------------------------------------------------
+   Long bio details
+   ------------------------------------------------------------------ */
+
+details {
+  margin-top: var(--space-sm);
+  background: var(--bg-elevated);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+}
+
+details summary {
+  padding: var(--space-sm) var(--space-md);
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--text);
+  border-radius: var(--radius);
+  list-style: none;
+}
+
+details summary::-webkit-details-marker {
+  display: none;
+}
+
+details summary::after {
+  content: "+";
+  float: right;
+  font-weight: 400;
+  color: var(--text-dim);
+  transition: transform 0.2s ease;
+}
+
+details[open] summary::after {
+  content: "\2212"; /* minus */
+}
+
+details > p {
+  padding: 0 var(--space-md) var(--space-md);
+  margin: 0;
+  color: var(--text-muted);
+}
+
+/* ------------------------------------------------------------------
+   Chat widget — bottom-right, rounded panel, gradient round button
+   ------------------------------------------------------------------ */
+
 #chat {
   position: fixed;
   right: 1rem;
   bottom: 1rem;
-  width: 22rem;
-  max-width: calc(100vw - 2rem);
+  width: min(22rem, calc(100vw - 2rem));
   max-height: 70vh;
-  background: #fff;
-  border: 1px solid #ccc;
-  border-radius: 0.5rem;
-  padding: 0.75rem;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-sm);
+  box-shadow: var(--shadow-lg);
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: var(--space-xs);
   z-index: 1000;
-  font-size: 0.95rem;
+  font-size: var(--fs-sm);
 }
 
 #chat-form {
   display: flex;
-  gap: 0.5rem;
+  gap: var(--space-xs);
   align-items: center;
 }
 
+/* Visually hidden but accessible to screen readers. */
 #chat-form label {
-  font-weight: bold;
-  margin-right: 0.25rem;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 #chat-input {
   flex: 1;
   min-width: 0;
+  padding: 0.6rem 0.85rem;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-sm);
+}
+
+#chat-input:focus {
+  outline: none;
+  border-color: var(--accent-1);
+}
+
+/* Gradient round button. */
+#chat-send {
+  flex: 0 0 auto;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: none;
+  border-radius: 50%;
+  background: var(--accent-gradient-solid);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+}
+
+#chat-send:hover,
+#chat-send:focus-visible {
+  transform: scale(1.06);
+  box-shadow: var(--shadow-md);
+}
+
+#chat-send:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 #chat-transcript {
-  max-height: 12rem;
+  max-height: 14rem;
   overflow-y: auto;
-  border-top: 1px solid #eee;
-  border-bottom: 1px solid #eee;
-  padding: 0.5rem 0;
+  padding: var(--space-xs) 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
 }
 
 .chat-user,
 .chat-assistant,
 .chat-loading {
-  margin: 0.25rem 0;
-  padding: 0.25rem 0.5rem;
-  border-radius: 0.25rem;
+  margin: 0;
+  padding: 0.55rem 0.85rem;
+  border-radius: var(--radius);
   word-wrap: break-word;
+  line-height: 1.45;
+  max-width: 85%;
 }
 
 .chat-user {
-  background: #eef;
+  background: var(--accent-gradient-solid);
+  color: #fff;
   align-self: flex-end;
+  border-bottom-right-radius: 0.3rem;
 }
 
 .chat-assistant {
-  background: #efe;
+  background: var(--bg-input);
+  color: var(--text);
+  align-self: flex-start;
+  border-bottom-left-radius: 0.3rem;
 }
 
 .chat-loading {
-  color: #888;
+  color: var(--text-dim);
   font-style: italic;
+  align-self: flex-start;
 }
 
 #chat-error {
-  color: #b00020;
+  color: var(--accent-2);
+  font-size: var(--fs-sm);
+}
+
+/* ------------------------------------------------------------------
+   Reduced motion — respect user preference
+   ------------------------------------------------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Phone width — readjust spacing and widget margins
+   ------------------------------------------------------------------ */
+
+@media (max-width: 30rem) {
+  body {
+    padding: var(--space-md) var(--space-sm) var(--space-xl);
+  }
+  #chat {
+    right: 0.5rem;
+    bottom: 0.5rem;
+    width: calc(100vw - 1rem);
+  }
 }

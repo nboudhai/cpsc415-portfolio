@@ -97,6 +97,35 @@ def _render_html(profile: Profile, include_widget: bool = False) -> str:
     location = _esc(info.location)
     pronouns_block = f" ({_esc(info.pronouns)})" if info.pronouns else ""
 
+    # Header contact pills — email + LinkedIn + every extra link. Same
+    # .contact-pill styling is reused by the Contact section below.
+    pill_items = [
+        f'<a class="contact-pill" href="mailto:{_esc(profile.contact.email)}">{_esc(profile.contact.email)}</a>',
+        f'<a class="contact-pill" href="{_esc(str(profile.contact.linkedin))}">LinkedIn</a>',
+    ]
+    pill_items.extend(
+        f'<a class="contact-pill" href="{_esc(str(link.url))}">{_esc(link.label)}</a>'
+        for link in profile.contact.links
+    )
+    header_pills = (
+        f'  <div class="contact-pills">\n    {"".join(pill_items)}\n  </div>\n'
+    )
+
+    # Skills chips — every entry in profile.skills, level-modulated by class.
+    skill_items = "".join(
+        f'    <li><span class="skill {_esc(s.level)}">{_esc(s.name)}</span></li>\n'
+        for s in profile.skills
+    )
+    skills_block = (
+        f"  <h3>Skills</h3>\n"
+        f'  <ul class="skills-chips">\n{skill_items}  </ul>\n'
+        f'  <p class="skills-legend">\n'
+        f'    <span class="skill shipped">Shipped</span>\n'
+        f'    <span class="skill learning">Learning</span>\n'
+        f"    <span>— used in a shipped project vs. actively working on now</span>\n"
+        f"  </p>\n"
+    )
+
     sections: list[str] = []
 
     # ABOUT
@@ -106,6 +135,7 @@ def _render_html(profile: Profile, include_widget: bool = False) -> str:
         f"  <p><strong>{name}</strong> — {tagline}</p>\n"
         f"  <p>{location}{pronouns_block}</p>\n"
         f"  <p>{_esc(profile.about.short_bio)}</p>\n"
+        f"{skills_block}"
         f"  <details>\n"
         f"    <summary>Long bio</summary>\n"
         f"    <p>{_esc(profile.about.long_bio)}</p>\n"
@@ -214,14 +244,14 @@ def _render_html(profile: Profile, include_widget: bool = False) -> str:
 
     # CONTACT
     extra_links = " ".join(
-        f'<a href="{_esc(str(link.url))}">{_esc(link.label)}</a>'
+        f'<a class="contact-pill" href="{_esc(str(link.url))}">{_esc(link.label)}</a>'
         for link in profile.contact.links
     )
     sections.append(
         f'<section id="contact">\n'
         f"  <h2>Contact</h2>\n"
-        f'  <p><a href="mailto:{_esc(profile.contact.email)}">{_esc(profile.contact.email)}</a></p>\n'
-        f'  <p><a href="{_esc(str(profile.contact.linkedin))}">LinkedIn</a></p>\n'
+        f'  <p><a class="contact-pill" href="mailto:{_esc(profile.contact.email)}">{_esc(profile.contact.email)}</a></p>\n'
+        f'  <p><a class="contact-pill" href="{_esc(str(profile.contact.linkedin))}">LinkedIn</a></p>\n'
         + (f"  <p>{extra_links}</p>\n" if extra_links else "")
         + f"</section>"
     )
@@ -259,6 +289,7 @@ def _render_html(profile: Profile, include_widget: bool = False) -> str:
         "  <header>\n"
         f"    <h1>{name}</h1>\n"
         f"    <p>{tagline}</p>\n"
+        f"{header_pills}"
         "  </header>\n"
         f"{body}\n"
         f"{extra_body}\n"

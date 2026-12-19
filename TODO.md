@@ -18,3 +18,4 @@
 * [ ] tests/test_browser.py may read the greeting bubble as the answer; make it wait for the bot bubble after the visitor's message.
 * [ ] voice/tests: test_refusal.py fails 2 tests on main (found 2026-12-19): the refusal constant no longer matches spec.md word for word. Pre-existing, not caused by the chat-judgment-questions branch.
 * [ ] Chat: judgment replies run ~70-90 words against a 60-word cap, and one said "shipped production code" (profile says coursework and research, not industry). Watch; tune only if a visitor notices.
+* [ ] Cause of the test_refusal.py failures: spec.md no longer contains the marker '=== OUT-OF-SCOPE MESSAGE (use verbatim) ===' that spec_message() splits on (likely lost in the Dec 14 spec rewrite). Fix: restore the block from git history.

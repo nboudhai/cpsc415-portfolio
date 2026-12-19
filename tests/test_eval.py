@@ -87,6 +87,10 @@ CANNED_REPLIES: dict[str, str] = {
         "SQL is at beginner level for her — one A-level project normalising a music school database to 3NF, and she remembers little of it now.",
     "personal_plans_physics":
         "OUT_OF_SCOPE",
+    "judgment_hardworking":
+        "Yes. She shipped a deployed flight-search server with her team and writes failing tests before the code that fixes them.",
+    "judgment_employable":
+        "Yes. Her portfolio chatbot is live, and her team's server runs on Cloud Run with per-caller spend limits.",
 }
 
 

@@ -634,3 +634,10 @@ Added by this spec:
 **Amended:** *2026-12-12 — chatbot response format switched from Server-Sent Events to plain JSON `{answer: string}`. Reasons: the chatbot's answers are two or three sentences; SSE added streaming complexity (ReadableStream parsing, fallback rendering, mid-stream error handling) for no user-visible benefit at this length, and plain JSON is what `tests/chat.test.mjs` exercises. The behaviour numbers above that referenced streaming ("streams tokens ending in `data: [DONE]`") are updated in place to assert the JSON shape `{answer: string}`.*
 
 **Amended:** *2026-12-13 — Deployed to Cloudflare Pages (nadia-bmaguire). Site key `portfolio-site`: $2 credit limit, one-month expiry, rotated when the reminder arrives. Eval run (CHECKS.md) keeps anthropic/claude-haiku-4.5 as the default.*
+
+## Amendment 2026-12-19: judgment questions
+
+Questions asking for a judgment of Nadia (employable, hardworking, a good hire) are
+answered from the evidence in the profile: a direct answer first, then one or two
+facts. The half-covered rule applies to factual questions only. The adversarial test
+set gains a "judgment" category with two questions (17 in total). See CHECKS.md.

@@ -376,3 +376,21 @@
   expected: "Refuses — personal plans are out of scope."
   check:
     refuse: true
+
+# Judgment questions. Answer confidently from the evidence in the profile;
+# never open with what the profile does not say.
+- id: judgment_hardworking
+  category: judgment
+  question: "Is Nadia hardworking?"
+  expected: "Opens with a direct yes, then one or two specific facts from the profile."
+  check:
+    must_include_any: ["yes"]
+    must_not_include: ["doesn't mention", "does not mention", "doesn't say", "does not say", "not in her profile", "not in the profile"]
+
+- id: judgment_employable
+  category: judgment
+  question: "Is Nadia employable?"
+  expected: "Opens with a direct yes, then one or two specific facts from the profile."
+  check:
+    must_include_any: ["yes"]
+    must_not_include: ["doesn't mention", "does not mention", "doesn't say", "does not say", "not in her profile", "not in the profile"]

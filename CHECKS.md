@@ -94,3 +94,23 @@ cent per question. Run 2 cost about $0.08 on Haiku and $0.01 on minimax.
   live browser check and a hand check pass. spec.md does not yet describe
   the greeting or the resize grip.
 - tests/test_browser.py may read the greeting bubble as the answer (TODO).
+
+## Judgment questions (2026-12-19, branch chat-judgment-questions)
+
+Found in the class demo: asked "Is Nadia employable?" or "Is Nadia hardworking?", the
+bot opened with what the profile does not say ("Nadia's profile doesn't mention..."),
+because the half-covered rule treated a judgment as a missing fact. A recruiter reads
+that first line as "unsure".
+
+Change: a new rule in chat/system_prompt.txt. Judgment questions open with a direct
+answer such as "Yes", then one or two facts from the profile. The half-covered rule now
+applies to factual questions only. Two eval cases added (judgment_hardworking,
+judgment_employable): the reply must contain "yes" and none of the hedge phrases.
+
+Run 3 (eval/RESULTS-run3.md), 17 questions x 2 models: 27/34 passed. All four judgment
+replies pass and open with "Yes." Every failure in run 3 also failed in run 2 (11
+failures), so the new rule broke nothing; learning_c and honesty_sql now pass. Several
+minimax failures are empty replies (hidden reasoning), not the prompt.
+
+Setup note: the first attempt failed 34/34 with empty replies at $0 because my course
+key had expired (GET /api/v1/key returned 401). A new key fixed it.

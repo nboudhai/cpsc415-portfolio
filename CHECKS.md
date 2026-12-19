@@ -114,3 +114,13 @@ minimax failures are empty replies (hidden reasoning), not the prompt.
 
 Setup note: the first attempt failed 34/34 with empty replies at $0 because my course
 key had expired (GET /api/v1/key returned 401). A new key fixed it.
+## Judgment tone, warmer (2026-12-19, branch chat-judgment-warmer)
+
+The live reply to "Is Nadia employable?" after the first change opened with "Yes." but
+then listed about six achievements, which a recruiter has already read in the profile.
+The rule now asks for a warm opener ("Yes!" / "Yes, absolutely."), then what the
+evidence shows about her as a habit or pattern, with one or two facts as proof, and no
+list of achievements. Judgment-only run (eval/RESULTS-run4-judgment.md, 2 questions x 2
+models): 4/4 passed, $0.0145. minimax's hardworking reply stopped mid-sentence ("Yes!
+The clearest pattern in her work is that"): it ran out of output tokens, as in earlier
+runs. The deployed default is Haiku, whose replies were complete.

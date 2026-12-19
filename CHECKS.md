@@ -124,3 +124,16 @@ list of achievements. Judgment-only run (eval/RESULTS-run4-judgment.md, 2 questi
 models): 4/4 passed, $0.0145. minimax's hardworking reply stopped mid-sentence ("Yes!
 The clearest pattern in her work is that"): it ran out of output tokens, as in earlier
 runs. The deployed default is Haiku, whose replies were complete.
+## Judgment answers, shorter and date-accurate (2026-12-19, branch chat-judgment-shorter)
+
+Live, after #13: replies ran five or six sentences, talked about "the profile", and the
+"loyal" reply opened with what the profile does not show. It also said I had mentored
+"multiple cohorts" as a First-Year Seminar Mentor; the profile's start date is 2026-09,
+my first year. The model invented that.
+
+Change: judgment answers capped at 60 words, talk about Nadia, back the pattern with
+one or two concrete examples, treat related evidence (years of commitment) as evidence;
+and a new rule that durations come only from a role's start date.
+
+Checked live (three questions): all open warmly, dates are now correct, "loyal" no
+longer hedges. Replies still run about 70-90 words; I stopped tuning there.

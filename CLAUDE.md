@@ -3,7 +3,7 @@
 ## What this repository is
 My CPSC 415 portfolio: a single-page profile site with a chatbot that answers
 only from data/profile.yaml and refuses to fabricate. Current design: spec.md.
-Done: profile, site, chat function, widget, deploy (https://nadia-bmaguire.pages.dev), and the adversarial eval (CHECKS.md). Remaining: tag.
+Done: profile, site, chat function, widget, deploy (https://nadia-bmaguire.pages.dev), and the adversarial eval (CHECKS.md). Tagged portfolio-final.
 
 ## Commands
 ```
@@ -60,6 +60,7 @@ For an introductory lab, follow its explicitly assigned stages; the full chain b
   recent_commits tool reads my real GitHub (nboudhai). Say so in tools/CHECKS.md.
 
 ## Common mistakes
+- spec.md's "=== OUT-OF-SCOPE MESSAGE (use verbatim) ===" block is read by voice/tests/test_refusal.py. The Dec spec rewrite dropped it and the voice suite stayed red until 2026-12-20. Never drop or reword it; run all three test suites after editing spec.md.
 - 2026-11-08: Told to show CHECKS.md before saving, the agent saved first and
   summarized afterward. When a prompt says "show me before you save," wait
   for approval before writing the file.

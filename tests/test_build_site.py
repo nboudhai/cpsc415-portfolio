@@ -360,7 +360,7 @@ def test_refusal_is_one_template_one_rendering(tmp_path: Path) -> None:
     result = subprocess.run(
         ["node", "--input-type=module", "-e", src],
         capture_output=True,
-        text=True,
+        encoding="utf-8",  # node prints UTF-8; the Windows default codepage garbles the em dash
         check=False,
     )
     assert result.returncode == 0, f"node failed: stderr={result.stderr}"

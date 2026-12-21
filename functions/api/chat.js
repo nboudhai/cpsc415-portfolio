@@ -13,7 +13,8 @@
 //
 // Failure modes:
 //
-//   * Malformed body, missing or wrong-type ``messages``, a message over
+//   * Malformed body, missing or wrong-type `messages`, a role other
+//     than user or assistant, a message over
 //     the length cap, or a ``messages`` array over the turn cap → 400 with
 //     a short JSON error, no model call.
 //   * Missing ``OPENROUTER_API_KEY`` → 503 with a generic message, no model
@@ -53,6 +54,11 @@ export async function onRequestPost({ request, env }) {
     );
   }
   for (const m of messages) {
+    // Only the server writes the system message. A visitor-supplied "system"
+    // (or any other role) could override the grounding rules, so refuse it.
+    if (m?.role !== "user" && m?.role !== "assistant") {
+      return jsonError(400, 'each message needs role "user" or "assistant"');
+    }
     if (typeof m?.content !== "string") {
       return jsonError(400, "each message needs a string `content`");
     }

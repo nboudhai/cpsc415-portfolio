@@ -175,3 +175,12 @@ failure on research_credit_ligo passes in run 5.
 
 Decision unchanged: Haiku stays the deployed default. minimax's empty replies got
 worse, a second reason beside refusal accuracy.
+## "Not yet" on the page (2026-12-21, branch not-yet-on-page)
+
+Grading feedback: the two not_yet entries were not shown on the page. build_site.py
+rendered skills but never read profile.not_yet. Test first (commit 75d7b69):
+test_not_yet_inventory_is_on_the_page expects a "Not yet" heading, the fixture's topic
+and reason, inside the About section; it failed on the missing heading. The fix renders
+a "Not yet" list under Skills. tests/ 81 passed, voice/tests 66, tools/tests 28,
+node 22. The built page contains both real entries (Cybersecurity engineering and
+ethical hacking; Machine learning theory).

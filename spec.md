@@ -659,3 +659,8 @@ other role, including "system", or a missing role is refused with 400 before the
 model is called. Only the server adds the system message. Found in grading: the
 route passed whatever role a request sent, so a visitor could supply their own
 system message.
+## Amendment 2026-12-21: "Not yet" on the page
+
+The page shows every not_yet entry, topic and reason, under Skills in the About
+section. Found in grading: the inventory was in the profile and the chatbot's prompt
+but never rendered, so a visitor reading the page could not see it.

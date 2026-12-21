@@ -126,8 +126,19 @@ def _render_html(profile: Profile, include_widget: bool = False) -> str:
         f"  </p>\n"
     )
 
-    sections: list[str] = []
+    # Not yet - skills deliberately not prioritized, each with its reason.
+    # Shown under Skills so a visitor sees what was left out and why.
+    not_yet_items = "".join(
+        f"    <li><strong>{_esc(n.topic)}</strong> - {_esc(n.why)}</li>\n"
+        for n in profile.not_yet
+    )
+    not_yet_block = (
+        f"  <h3>Not yet</h3>\n"
+        f'  <p class="not-yet-intro">Deliberately not prioritized, and why.</p>\n'
+        f'  <ul class="not-yet">\n{not_yet_items}  </ul>\n'
+    )
 
+    sections: list[str] = []
     # ABOUT — long bio toggle sits directly under the short bio (above
     # Skills). The two <span>s inside <summary> are swapped by CSS based
     # on the <details open> state, so the same <details>/<summary>
@@ -144,6 +155,7 @@ def _render_html(profile: Profile, include_widget: bool = False) -> str:
         f"    <p>{_esc(profile.about.long_bio)}</p>\n"
         f"  </details>\n"
         f"{skills_block}"
+        f"{not_yet_block}"
         f"</section>"
     )
 

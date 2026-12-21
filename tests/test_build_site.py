@@ -324,12 +324,47 @@ def test_refusal_renders_name_email_and_linkedin(tmp_path: Path) -> None:
     )
     assert result.returncode == 0, f"node failed: stderr={result.stderr}"
     refusal = json.loads(result.stdout)
-    assert "Nadia Boudhaim Maguire" in refusal
+    assert "Nadia" in refusal
     assert "nadia@example.com" in refusal
     assert "linkedin.com" in refusal
     for token in ("{{NAME}}", "{{EMAIL}}", "{{LINKEDIN}}", "{name}", "{email}", "{linkedin}"):
         assert token not in refusal, f"unrendered template token {token!r} in REFUSAL"
 
+
+def test_refusal_is_one_template_one_rendering(tmp_path: Path) -> None:
+    """The chat site's REFUSAL is voice/refusal.py's template, filled in the same way.
+
+    voice/refusal.screen() uses the first name and writes "LinkedIn at <url>". The
+    site must say exactly the same thing, so the two can never drift apart again.
+    """
+    import importlib.util
+
+    import yaml
+
+    root = Path(__file__).resolve().parents[1]
+    spec = importlib.util.spec_from_file_location("voice_refusal", root / "voice" / "refusal.py")
+    voice = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(voice)
+
+    _, chat_dir = _build_into(tmp_path)
+    fixture = yaml.safe_load(_write_profile(tmp_path).read_text(encoding="utf-8"))
+    expected = voice.REFUSAL.format(
+        name=fixture["profile"]["name"].split()[0],
+        email=fixture["contact"]["email"],
+        linkedin=f"at {fixture['contact']['linkedin']}",
+    )
+    src = (
+        (chat_dir / "generated.js").read_text(encoding="utf-8")
+        + "\nprocess.stdout.write(JSON.stringify(REFUSAL));\n"
+    )
+    result = subprocess.run(
+        ["node", "--input-type=module", "-e", src],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 0, f"node failed: stderr={result.stderr}"
+    assert json.loads(result.stdout) == expected
 
 # ---------------------------------------------------------------------------
 # Build fails on invalid input

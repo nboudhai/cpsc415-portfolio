@@ -277,10 +277,9 @@ The refusal text, word for word. `voice/refusal.py` and `chat/generated.js` rend
 
 ```text
 === OUT-OF-SCOPE MESSAGE (use verbatim) ===
-"That's beyond what I have here, but it's exactly the kind of thing Nadia
-likes answering in her own words. Email is the best way to reach her at
-<profile.contact.email> — she'd be happy to write back. You can also connect with her on
-LinkedIn at <profile.contact.linkedin>."
+"That one's outside what I know. I only answer from Nadia's profile. For anything
+about her, she's glad to answer herself: email her at <profile.contact.email>, or
+find her on LinkedIn at <profile.contact.linkedin>."
 ===
 ```
 

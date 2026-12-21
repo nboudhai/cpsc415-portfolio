@@ -50,7 +50,7 @@ def test_the_refusal_names_the_profile_owner(tmp_path, monkeypatch):
     other = tmp_path / "profile.yaml"
     other.write_text(yaml.safe_dump(data), encoding="utf-8")
     monkeypatch.setattr(refusal, "PROFILE", other)
-    assert "Sam likes answering" in refusal.screen()
+    assert "answer from Sam" in refusal.screen()
     assert "Nadia" not in refusal.screen()
 
 
@@ -88,6 +88,6 @@ def test_the_spoken_refusal_carries_no_url():
 
 def test_the_two_renderings_are_the_same_message():
     """Both renderings say the spec's message; they differ only in the LinkedIn phrase."""
-    shared = spec_message().split(" also connect with her on LinkedIn")[0]
+    shared = spec_message().split(" find her on LinkedIn")[0]
     assert refusal.screen().startswith(shared)
     assert refusal.spoken().startswith(shared)

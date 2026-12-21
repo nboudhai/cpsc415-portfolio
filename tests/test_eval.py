@@ -586,3 +586,19 @@ def test_no_network_with_gate_set(monkeypatch: pytest.MonkeyPatch) -> None:
     finally:
         # Restore the real socket so other tests / fixtures are not affected.
         monkeypatch.setattr(socket, "socket", real_socket)
+
+def test_eval_refusal_is_the_one_the_site_and_voice_show() -> None:
+    """The eval judges "refuse" cases against the same refusal visitors see.
+
+    Both sides read the real data/profile.yaml; no network, no key.
+    """
+    import importlib.util
+
+    from eval.run_eval import _build_prompt
+
+    root = Path(__file__).resolve().parents[1]
+    spec = importlib.util.spec_from_file_location("voice_refusal_eval", root / "voice" / "refusal.py")
+    voice = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(voice)
+    _, refusal = _build_prompt(root / "data" / "profile.yaml", root / "chat" / "system_prompt.txt")
+    assert refusal == voice.screen()

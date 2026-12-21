@@ -184,3 +184,24 @@ and reason, inside the About section; it failed on the missing heading. The fix 
 a "Not yet" list under Skills. tests/ 81 passed, voice/tests 66, tools/tests 28,
 node 22. The built page contains both real entries (Cybersecurity engineering and
 ethical hacking; Machine learning theory).
+## The refusal: one template, one rendering, new wording (2026-12-21, branch refusal-one-wording)
+
+Found while reviewing after grading: spec.md claims "one template, one rendering", but
+the template lived in three files (voice/refusal.py, scripts/build_site.py,
+eval/run_eval.py) and was filled in two ways. Voice used the first name and "LinkedIn
+at <url>"; the chat site and the eval used the full name and dropped the "at". The live
+chat refusal and the spec's verbatim block did not match.
+
+Tests first: the site's REFUSAL must equal voice's template filled in voice's way
+(6f1971a), and the eval's refusal must equal voice.refusal.screen() on the real profile
+(8d75886). Both failed. Fixes: the site and the eval fill the template as voice does.
+Along the way, the site test decoded node's output with the Windows codepage and
+garbled the em dash; it now decodes UTF-8.
+
+Then the wording, in all four copies together (three templates and the spec block):
+"That one's outside what I know. I only answer from Nadia's profile. For anything about
+her, she's glad to answer herself: email her at ..., or find her on LinkedIn at ..."
+The old text ("exactly the kind of thing Nadia likes answering") read oddly for
+off-topic questions such as a cookie recipe. Two voice tests followed the wording: the
+split phrase, and the owner-name phrase ("answer from Sam"). Past results files and
+voice recordings keep the old wording; they are a record of what was said then.

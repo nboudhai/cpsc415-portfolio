@@ -413,9 +413,9 @@ def build(
     system_prompt = template.replace("{{PROFILE}}", profile_yaml)
 
     refusal = _REFUSAL_TEMPLATE.format(
-        name=profile.profile.name,
+        name=profile.profile.name.split()[0],
         email=profile.contact.email,
-        linkedin=str(profile.contact.linkedin),
+        linkedin=f"at {profile.contact.linkedin}",
     )
 
     (chat_dir / "generated.js").write_text(

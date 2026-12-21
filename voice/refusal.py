@@ -19,10 +19,9 @@ PROFILE = HERE.parent / "data" / "profile.yaml"
 # the profile fills in. {linkedin} carries its own preposition, so the spoken
 # rendering can replace the whole phrase and still read as a sentence.
 REFUSAL = (
-    "That's beyond what I have here, but it's exactly the kind of thing {name} "
-    "likes answering in her own words. Email is the best way to reach her at "
-    "{email} — she'd be happy to write back. You can also connect with her on "
-    "LinkedIn {linkedin}."
+    "That one's outside what I know. I only answer from {name}'s profile. "
+    "For anything about her, she's glad to answer herself: email her at "
+    "{email}, or find her on LinkedIn {linkedin}."
 )
 
 

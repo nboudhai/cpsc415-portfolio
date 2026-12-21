@@ -20,4 +20,4 @@
 * [ ] Chat: judgment replies run ~70-90 words against a 60-word cap, and one said "shipped production code" (profile says coursework and research, not industry). Watch; tune only if a visitor notices.
 * [x] Cause of the test_refusal.py failures: spec.md no longer contains the marker '=== OUT-OF-SCOPE MESSAGE (use verbatim) ===' that spec_message() splits on (likely lost in the Dec 14 spec rewrite). Fix: restore the block from git history.
 
-* [ ] The refusal's wording ("exactly the kind of thing Nadia likes answering in her own words") fits personal questions but reads oddly for off-topic ones (e.g. a cookie recipe). Reword to fit both; it is one constant checked word for word against spec.md and voice/refusal.py, so change all three together.
+* [x] The refusal's wording ("exactly the kind of thing Nadia likes answering in her own words") fits personal questions but reads oddly for off-topic ones (e.g. a cookie recipe). Reword to fit both; it is one constant checked word for word against spec.md and voice/refusal.py, so change all three together.

@@ -210,6 +210,20 @@ def test_every_project_card_shows_four_reflection_fields(tmp_path: Path) -> None
         assert value in html, f"project reflection value {value!r} missing from HTML"
 
 
+def test_not_yet_inventory_is_on_the_page(tmp_path: Path) -> None:
+    """Every not_yet entry is shown with its reason, in About next to Skills."""
+    out_dir, _ = _build_into(tmp_path)
+    html = (out_dir / "index.html").read_text(encoding="utf-8")
+    assert "Not yet" in html, "no Not yet heading on the page"
+    assert "Kubernetes in production" in html, "not_yet topic missing from HTML"
+    assert "the learning curve looks steep" in html, "not_yet reason missing from HTML"
+    about = html.index('<section id="about">')
+    resume = html.index('<section id="resume">')
+    assert about < html.index("Kubernetes in production") < resume, (
+        "not_yet should sit in the About section, next to Skills"
+    )
+
+
 # ---------------------------------------------------------------------------
 # No raw YAML in the HTML
 # ---------------------------------------------------------------------------

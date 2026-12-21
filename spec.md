@@ -652,3 +652,10 @@ Questions asking for a judgment of Nadia (employable, hardworking, a good hire) 
 answered from the evidence in the profile: a direct answer first, then one or two
 facts. The half-covered rule applies to factual questions only. The adversarial test
 set gains a "judgment" category with two questions (17 in total). See CHECKS.md.
+## Amendment 2026-12-21: message roles
+
+The chat function accepts only "user" and "assistant" roles from the browser; any
+other role, including "system", or a missing role is refused with 400 before the
+model is called. Only the server adds the system message. Found in grading: the
+route passed whatever role a request sent, so a visitor could supply their own
+system message.

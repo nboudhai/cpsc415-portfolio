@@ -137,3 +137,11 @@ and a new rule that durations come only from a role's start date.
 
 Checked live (three questions): all open warmly, dates are now correct, "loyal" no
 longer hedges. Replies still run about 70-90 words; I stopped tuning there.
+## Chat route: message roles (2026-12-21, branch chat-role-check)
+
+Grading feedback: functions/api/chat.js checked each message's content but not its
+role, and spread the visitor's messages after the system prompt, so a request could
+carry its own {role: "system"} message. Tests first (commit 4125a07): role system,
+an unknown role, and no role each expect 400 with no call to OpenRouter; they failed
+with 200. A user/assistant history test passed before and after. The fix refuses any
+role other than "user" or "assistant". node --test tests/chat.test.mjs: 22 pass.
